@@ -50,12 +50,13 @@ movi r2, #5         ; limit
 incr r1             ; increment counter
 printr r1           ; print current value
 cmpr r1, r2         ; compare with limit
-jlt #-12            ; if less than 5, jump back 12 bytes (3 instructions)
+jlti #-12            ; if less than 5, jump back 12 bytes (3 instructions)
 exit
 Sample 8: Subroutine Call
 assembly; Main program
 movi r1, #42        ; r1 = 42
-call #12            ; call subroutine (skip 12 bytes)
+movi r2. #12
+call r2            ; call subroutine (skip 12 bytes)
 printr r1           ; print result (84)
 exit
 
@@ -85,7 +86,7 @@ movi r1, #5         ; n = 5
 movi r2, #1         ; result = 1
 ; loop:
 cmpi r1, #1         ; compare n with 1
-jlt #16             ; if n < 1, exit loop (skip 16 bytes/4 instructions)
+jlti #16             ; if n < 1, exit loop (skip 16 bytes/4 instructions)
 addr r2, r2         ; multiply by adding (simplified)
 incr r2             ; adjust
 incr r1             ; decrement (going negative way)
