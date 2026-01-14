@@ -24,7 +24,7 @@ printr r2           ; print 100
 exit
 movi r1, #10        ; r1 = 10
 cmpi r1, #5         ; compare r1 with 5
-jgt #12             ; if r1 > 5, jump 12 bytes (3 instructions)
+jgti #12             ; if r1 > 5, jump 12 bytes (3 instructions)
 printr r1           ; skipped
 printr r1           ; skipped
 printr r1           ; skipped
@@ -39,7 +39,7 @@ cmpr r1, r2         ; compare with limit
 jlti #-12            ; if less than 5, jump back 12 bytes (3 instructions)
 exit
 movi r1, #42        ; r1 = 42
-movi r2. #12
+movi r2, #12
 call r2            ; call subroutine (skip 12 bytes)
 printr r1           ; print result (84)
 exit

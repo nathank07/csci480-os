@@ -1,9 +1,11 @@
 use std::fmt;
 
+use crate::memory;
+
+#[derive(Debug)]
 pub enum MemoryError {
     OutOfBounds,
-    ReadOnlySegment,
-    MisalignedAddress
+    ReadOnlySegment
 }
 
 pub struct MemoryManager {
@@ -11,8 +13,14 @@ pub struct MemoryManager {
 }
 
 impl MemoryManager {
-    pub fn read(&self, ptr: usize, chunk_size: usize) -> Option<&[u8]> {
-        self.memory.get(ptr..ptr + chunk_size)
+    pub fn new(size: usize) -> MemoryManager {
+        MemoryManager {
+            memory: vec![0; size]
+        }
+    }
+
+    pub fn read(&self, ptr: usize, chunk_size: usize) -> Result<&[u8], MemoryError> {
+        self.memory.get(ptr..ptr + chunk_size).ok_or(MemoryError::OutOfBounds)
     }
 
     pub fn write(&mut self, ptr: usize, chunk: &[u8]) -> Result<(), MemoryError> {
@@ -31,7 +39,7 @@ impl MemoryManager {
 impl fmt::Display for MemoryManager {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (i, byte) in self.memory.iter().enumerate() {
-            if i > 0 && i % 16 == 0 {
+            if i > 0 && i % 9 == 0 {
                 writeln!(f)?;
             }
             write!(f, "{:02x} ", byte)?;
