@@ -9,10 +9,7 @@ pub struct AbsoluteAddress(pub u32);
 #[derive(Debug)]
 pub struct RelativeAddress(pub i32);
 #[derive(Debug)]
-pub enum OpcodeConstant {
-    Number(i32),
-    Letter(u32),
-}
+pub struct OpcodeConstant(pub u32);
 
 enum Opcode {
     Incr, Addi, Addr, Pushr, Pushi, Movi, Movr, Movmr,
@@ -145,8 +142,7 @@ impl Instruction {
         let mut chars = s.chars();
         
         match chars.next() {
-            Some('$') => chars.next().map(|c| OpcodeConstant::Letter(c as u32)),
-            Some('#') => s[1..].parse::<i32>().ok().map(OpcodeConstant::Number),
+            Some('$') | Some('#') => chars.next().map(|c| OpcodeConstant(c as u32)),
             _ => None
         }
     }
@@ -169,14 +165,26 @@ impl Instruction {
 
     pub fn get_instruction_as_bytes(&self) -> [u8; 9] {
         fn get_c (c: &OpcodeConstant) -> u32 {
-            match c {
-                OpcodeConstant::Letter(val) => *val as u32,
-                OpcodeConstant::Number(val) => *val as u32,
-            }
+            c.0
         }
 
         fn get_r (r: &Register) -> u32 {
-            r.0
+            match r {
+                Register::R1  => 1,
+                Register::R2  => 2,
+                Register::R3  => 3,
+                Register::R4  => 4,
+                Register::R5  => 5,
+                Register::R6  => 6,
+                Register::R7  => 7,
+                Register::R8  => 8,
+                Register::R9  => 9,
+                Register::R10 => 10,
+                Register::R11 => 11,
+                Register::R12 => 12,
+                Register::R13 => 13,
+                Register::R14 => 14,
+            }
         }
 
         fn get_rel (a: &RelativeAddress) -> u32 {
@@ -247,45 +255,45 @@ impl Instruction {
         let arg2 = u32::from_le_bytes([bytes[5], bytes[6], bytes[7], bytes[8]]);
 
         match opcode {
-            Opcode::Incr => Some(Instruction::Incr(Register(arg1))),
-            Opcode::Addi => Some(Instruction::Addi(Register(arg1), OpcodeConstant::Number(arg2 as i32))),
-            Opcode::Addr => Some(Instruction::Addr(Register(arg1), Register(arg2))),
-            Opcode::Pushr => Some(Instruction::Pushr(Register(arg1))),
-            Opcode::Pushi => Some(Instruction::Pushi(OpcodeConstant::Number(arg1 as i32))),
-            Opcode::Movi => Some(Instruction::Movi(Register(arg1), OpcodeConstant::Number(arg2 as i32))),
-            Opcode::Movr => Some(Instruction::Movr(Register(arg1), Register(arg2))),
-            Opcode::Movmr => Some(Instruction::Movmr(Register(arg1), Register(arg2))),
-            Opcode::Movrm => Some(Instruction::Movrm(Register(arg1), Register(arg2))),
-            Opcode::Movmm => Some(Instruction::Movmm(Register(arg1), Register(arg2))),
-            Opcode::Printr => Some(Instruction::Printr(Register(arg1))),
-            Opcode::Printm => Some(Instruction::Printm(Register(arg1))),
-            Opcode::Printcr => Some(Instruction::Printcr(Register(arg1))),
-            Opcode::Printcm => Some(Instruction::Printcm(Register(arg1))),
-            Opcode::Jmp => Some(Instruction::Jmp(Register(arg1))),
+            Opcode::Incr => Some(Instruction::Incr(Register::new(arg1)?)),
+            Opcode::Addi => Some(Instruction::Addi(Register::new(arg1)?, OpcodeConstant(arg2))),
+            Opcode::Addr => Some(Instruction::Addr(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Pushr => Some(Instruction::Pushr(Register::new(arg1)?)),
+            Opcode::Pushi => Some(Instruction::Pushi(OpcodeConstant(arg1))),
+            Opcode::Movi => Some(Instruction::Movi(Register::new(arg1)?, OpcodeConstant(arg2))),
+            Opcode::Movr => Some(Instruction::Movr(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Movmr => Some(Instruction::Movmr(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Movrm => Some(Instruction::Movrm(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Movmm => Some(Instruction::Movmm(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Printr => Some(Instruction::Printr(Register::new(arg1)?)),
+            Opcode::Printm => Some(Instruction::Printm(Register::new(arg1)?)),
+            Opcode::Printcr => Some(Instruction::Printcr(Register::new(arg1)?)),
+            Opcode::Printcm => Some(Instruction::Printcm(Register::new(arg1)?)),
+            Opcode::Jmp => Some(Instruction::Jmp(Register::new(arg1)?)),
             Opcode::Jmpi => Some(Instruction::Jmpi(RelativeAddress(arg1 as i32))),
             Opcode::Jmpa => Some(Instruction::Jmpa(AbsoluteAddress(arg1))),
-            Opcode::Cmpi => Some(Instruction::Cmpi(Register(arg1), OpcodeConstant::Number(arg2 as i32))),
-            Opcode::Cmpr => Some(Instruction::Cmpr(Register(arg1), Register(arg2))),
-            Opcode::Jlt => Some(Instruction::Jlt(Register(arg1))),
-            Opcode::Jlti => Some(Instruction::Jlti(OpcodeConstant::Number(arg1 as i32))),
+            Opcode::Cmpi => Some(Instruction::Cmpi(Register::new(arg1)?, OpcodeConstant(arg2))),
+            Opcode::Cmpr => Some(Instruction::Cmpr(Register::new(arg1)?, Register::new(arg2)?)),
+            Opcode::Jlt => Some(Instruction::Jlt(Register::new(arg1)?)),
+            Opcode::Jlti => Some(Instruction::Jlti(OpcodeConstant(arg1))),
             Opcode::Jlta => Some(Instruction::Jlta(AbsoluteAddress(arg1))),
-            Opcode::Jgt => Some(Instruction::Jgt(Register(arg1))),
+            Opcode::Jgt => Some(Instruction::Jgt(Register::new(arg1)?)),
             Opcode::Jgti => Some(Instruction::Jgti(RelativeAddress(arg1 as i32))),
             Opcode::Jgta => Some(Instruction::Jgta(RelativeAddress(arg1 as i32))),
-            Opcode::Je => Some(Instruction::Je(Register(arg1))),
+            Opcode::Je => Some(Instruction::Je(Register::new(arg1)?)),
             Opcode::Jei => Some(Instruction::Jei(RelativeAddress(arg1 as i32))),
             Opcode::Jea => Some(Instruction::Jea(AbsoluteAddress(arg1))),
-            Opcode::Call => Some(Instruction::Call(Register(arg1))),
-            Opcode::Callm => Some(Instruction::Callm(Register(arg1))),
+            Opcode::Call => Some(Instruction::Call(Register::new(arg1)?)),
+            Opcode::Callm => Some(Instruction::Callm(Register::new(arg1)?)),
             Opcode::Ret => Some(Instruction::Ret),
             Opcode::Exit => Some(Instruction::Exit),
-            Opcode::Popr => Some(Instruction::Popr(Register(arg1))),
-            Opcode::Popm => Some(Instruction::Popm(Register(arg1))),
-            Opcode::Sleep => Some(Instruction::Sleep(Register(arg1))),
-            Opcode::Input => Some(Instruction::Input(Register(arg1))),
-            Opcode::Inputc => Some(Instruction::Inputc(Register(arg1))),
-            Opcode::SetPriority => Some(Instruction::SetPriority(Register(arg1))),
-            Opcode::SetPriorityI => Some(Instruction::SetPriorityI(OpcodeConstant::Number(arg1 as i32))),
+            Opcode::Popr => Some(Instruction::Popr(Register::new(arg1)?)),
+            Opcode::Popm => Some(Instruction::Popm(Register::new(arg1)?)),
+            Opcode::Sleep => Some(Instruction::Sleep(Register::new(arg1)?)),
+            Opcode::Input => Some(Instruction::Input(Register::new(arg1)?)),
+            Opcode::Inputc => Some(Instruction::Inputc(Register::new(arg1)?)),
+            Opcode::SetPriority => Some(Instruction::SetPriority(Register::new(arg1)?)),
+            Opcode::SetPriorityI => Some(Instruction::SetPriorityI(OpcodeConstant(arg1))),
         }
     }
 

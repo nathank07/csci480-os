@@ -1,16 +1,30 @@
 use core::fmt;
 
-use crate::instructions::opcode::Instruction;
+use crate::instructions::opcode::{Instruction, OpcodeConstant};
 
 #[derive(Debug, Copy, Clone)]
-pub struct Register(pub u32);
+pub enum Register {
+    R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14
+}
 
 impl Register {
     pub fn new(val: u32) -> Option<Self> {
-        if val <= 14 {
-            Some(Register(val))
-        } else {
-            None
+        match val {
+            1 => Some(Register::R1),
+            2 => Some(Register::R2),
+            3 => Some(Register::R3),
+            4 => Some(Register::R4),
+            5 => Some(Register::R5),
+            6 => Some(Register::R6),
+            7 => Some(Register::R7),
+            8 => Some(Register::R8),
+            9 => Some(Register::R9),
+            10 => Some(Register::R10),
+            11 => Some(Register::R11),
+            12 => Some(Register::R12),
+            13 => Some(Register::R13),
+            14 => Some(Register::R14),
+            _ => None,
         }
     }
 }
@@ -61,42 +75,62 @@ impl CPU {
 
     pub fn execute(&mut self, instruction: Instruction) -> Result<(), String> {
         match instruction {
-            Instruction::Incr(Register(r)) => {
-                self.increment(r)
+            Instruction::Incr(r) => {
+                self.increment(r);
+            }
+            Instruction::Addi(r, OpcodeConstant(value)) => {
+                self.addi(r, value);
+            }
+            Instruction::Addr(r1, r2) => {
+                self.addr(r1, r2);
             }
             _ => {
                 println!("Unimplemented instruction: {:?}", instruction);
-                Ok(())
             }
-        }?;
+        };
         self.clock.0 += 1;
         Ok(())
     }
 
-    fn access_register(&mut self, reg_index: u32) -> Option<&mut u32> {
-        match reg_index {
-            1..=10 => Some(&mut self.registers[(reg_index as usize) - 1]),
-            _ => None
+    fn access_register(&mut self, register: Register) -> &mut u32 {
+        match register {
+            Register::R1 => &mut self.registers[0],
+            Register::R2 => &mut self.registers[1],
+            Register::R3 => &mut self.registers[2],
+            Register::R4 => &mut self.registers[3],
+            Register::R5 => &mut self.registers[4],
+            Register::R6 => &mut self.registers[5],
+            Register::R7 => &mut self.registers[6],
+            Register::R8 => &mut self.registers[7],
+            Register::R9 => &mut self.registers[8],
+            Register::R10 => &mut self.registers[9],
+            Register::R11 => &mut self.register_11.0,
+            Register::R12 => &mut self.register_12.0,
+            Register::R13 => &mut self.sp,
+            Register::R14 => &mut self.register_14.0,   
         }
     }
 
-    fn increment(&mut self, r: u32) -> Result<(), String> {
+    fn increment(&mut self, r: Register) {
         let reg = self.access_register(r);
-        match reg {
-            None => return Err(format!("Invalid register index: {}", r)),
-            Some(reg) => {
-                *reg += 1;
-                Ok(())
+        *reg = reg.wrapping_add(1);
+    }
 
-            }
-        }        
+    fn addi(&mut self, r: Register, value: u32) {
+        let reg = self.access_register(r);
+        *reg = reg.wrapping_add(value);
+    }
+    
+    fn addr(&mut self, r1: Register, r2: Register) {
+        let reg2 = *self.access_register(r2);
+        let reg1 = self.access_register(r1);
+        *reg1 = reg1.wrapping_add(reg2);
     }
 }
 
 impl fmt::Display for CPU {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "CPU Info:")?;
-        writeln!(f, "ticks: {}\n", self.clock.0)?;
+        writeln!(f, "\nticks: {}", self.clock.0)?;
 
         // Collect registers 1..=14 into a vector for printing.
         let mut regs: Vec<u32> = Vec::with_capacity(14);
