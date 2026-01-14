@@ -1,7 +1,7 @@
 use core::fmt;
 use std::cmp::Ordering;
 
-use crate::{instructions::opcode::{AbsoluteAddress, Instruction, OpcodeConstant, RelativeAddress}, memory::MemoryManager};
+use crate::{instructions::opcode::{AbsoluteAddress, Instruction, OpcodeConstant, RelativeAddress}, io::Input, memory::MemoryManager};
 
 #[derive(Debug, Copy, Clone)]
 pub enum Register {
@@ -80,7 +80,7 @@ impl CPU {
         }
     }
 
-    pub fn execute(&mut self, memory: &mut MemoryManager) -> Result<(), String> {
+    pub fn execute(&mut self, memory: &mut MemoryManager, input: &mut dyn Input) -> Result<(), String> {
         match self.sleep {
             SleepState::Disabled => {},
             SleepState::Indefinite => {
@@ -123,6 +123,8 @@ impl CPU {
             Instruction::Je(r) => { self.jmpif(r, SignFlag::Zero); }
             Instruction::Jei(a) => { self.jmpifi(a, SignFlag::Zero); }
             Instruction::Jea(a) => { self.jmpifa(a, SignFlag::Zero); }
+            Instruction::Input(r) => { self.input(r, input); }
+            Instruction::Inputc(r) => { self.inputc(r, input); }
             Instruction::Ret => { self.ret(memory); }
             Instruction::Exit => {
                 self.clock.0 += 1;
@@ -134,7 +136,7 @@ impl CPU {
         };
         self.clock.0 += 1;
         self.ip.0 += 9;
-        self.execute(memory)
+        self.execute(memory, input)
     }
 
     fn access_register(&mut self, register: Register) -> &mut u32 {
@@ -387,14 +389,23 @@ impl CPU {
         }   
     }
 
-    // todo implement
-    fn input(&mut self, r: Register /* , i: Input */) {
-
+    fn input(&mut self, r: Register, i: &mut dyn Input) {
+        if let Some(line) = i.read_line() {
+            let reg = self.access_register(r);
+            let bytes = line.as_bytes();
+            let mut value: u32 = 0;
+            for (i, &b) in bytes.iter().take(4).enumerate() {
+                value |= (b as u32) << (8 * i);
+            }
+            *reg = value;
+        }
     }
 
-    // todo implement
-    fn inputc(&mut self, r: Register /* , i: Input */) {
-        
+    fn inputc(&mut self, r: Register, i: &mut dyn Input) {
+        if let Some(c) = i.read_char() {
+            let reg = self.access_register(r);
+            *reg = c as u32;
+        }
     }
 }
 
