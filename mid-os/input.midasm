@@ -1,4 +1,4 @@
-movi r1, #1 ; test 
+movi r1, $a ; test 
 incr r1     ; comment
-printr r1   ;
+printcr r1   ;
 exit

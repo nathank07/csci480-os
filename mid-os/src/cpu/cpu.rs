@@ -1,6 +1,7 @@
 use core::fmt;
+use std::cmp::Ordering;
 
-use crate::{instructions::opcode::{Instruction, OpcodeConstant}, memory::MemoryManager};
+use crate::{instructions::opcode::{AbsoluteAddress, Instruction, OpcodeConstant, RelativeAddress}, memory::MemoryManager};
 
 #[derive(Debug, Copy, Clone)]
 pub enum Register {
@@ -35,57 +36,94 @@ pub struct InstructionPointer(u32);
 pub struct ProcessId(u32);
 pub struct GlobalMemoryStart(u32);
 pub struct ClockTicks(u32);
-
-pub enum SignFlag {
-    Positive,
-    Negative
+pub enum SleepState {
+    Cycles(u32),
+    Indefinite,
+    Disabled
 }
 
-pub enum ZeroFlag {
-    Equal,
-    NotEqual,
+#[derive(PartialEq, Eq)]
+pub enum SignFlag {
+    Positive,
+    Negative,
+    Zero
 }
 
 pub struct CPU {
     clock: ClockTicks,
+    sleep: SleepState,
 
     // Addressed 1-10.
     registers: [u32; 10],
 
-    register_11: InstructionPointer,
+    ip: InstructionPointer,
     register_12: ProcessId,
     sp: u32,
     register_14: GlobalMemoryStart,
 
-    sign_flag: SignFlag,
-    zero_flag: ZeroFlag,
+    sign_flag: bool,
+    zero_flag: bool,
 }
 
 impl CPU {
     pub fn new() -> Self {
         CPU {
             clock: ClockTicks(0),
+            sleep: SleepState::Disabled,
             registers: [0; 10],
-            register_11: InstructionPointer(0),
+            ip: InstructionPointer(0),
             register_12: ProcessId(0),
             sp: 0,
             register_14: GlobalMemoryStart(0),
-            sign_flag: SignFlag::Positive,
-            zero_flag: ZeroFlag::Equal,
+            sign_flag: true,
+            zero_flag: false,
         }
     }
 
     pub fn execute(&mut self, memory: &mut MemoryManager) -> Result<(), String> {
-        let instruction = memory.read_instr(self.register_11.0 as usize).map_err(|e| format!("{:?}", e))?;
+        match self.sleep {
+            SleepState::Disabled => {},
+            SleepState::Indefinite => {
+                return Ok(());
+            },
+            SleepState::Cycles(cycles) => {
+                if cycles == 0 {
+                    self.sleep = SleepState::Disabled;
+                } else {
+                    self.sleep = SleepState::Cycles(cycles - 1);
+                    return Ok(());
+                }
+            },
+        }
+
+        let instruction = memory.read_instr(self.ip.0 as usize).map_err(|e| format!("{:?}", e))?;
         match instruction {
             Instruction::Incr(r) => {self.incr(r); }
-            Instruction::Addi(r, OpcodeConstant(value)) => { self.addi(r, value); }
+            Instruction::Addi(r, v) => { self.addi(r, v); }
             Instruction::Addr(r1, r2) => { self.addr(r1, r2); }
             Instruction::Pushr(r) => { self.pushr(r, memory); }
             Instruction::Pushi(v) => { self.pushi(v, memory); }
             Instruction::Movi(r, v) => { self.movi(r, v); }
             Instruction::Movr(r1, r2) => { self.movr(r1, r2); }
             Instruction::Printr(r) => { self.printr(r); }
+            Instruction::Printm(r) => { self.printm(r, memory); }
+            Instruction::Printcr(r) => { self.printcr(r); }
+            Instruction::Printcm(r) => { self.printcm(r, memory); }
+            Instruction::Jmp(r) => { self.jmp(r); }
+            Instruction::Jmpi(r) => { self.jmpi(r); }
+            Instruction::Jmpa(a) => { self.jmpa(a); }
+            Instruction::Cmpi(r, v) => { self.cmpi(r, v); }
+            Instruction::Cmpr(r1, r2) => { self.cmpr(r1, r2); }
+            Instruction::Jlt(r) => { self.jmpif(r, SignFlag::Negative); }
+            Instruction::Jlti(a) => { self.jmpifi(a, SignFlag::Negative); }
+            Instruction::Jlta(a) => { self.jmpifa(a, SignFlag::Negative); }
+            Instruction::Jgt(r) => { self.jmpif(r, SignFlag::Positive); }
+            Instruction::Jgti(a) => { self.jmpifi(a, SignFlag::Positive); }
+            Instruction::Jgta(a) => { self.jmpifa(a, SignFlag::Positive); }
+            Instruction::Je(r) => { self.jmpif(r, SignFlag::Zero); }
+            Instruction::Jei(a) => { self.jmpifi(a, SignFlag::Zero); }
+            Instruction::Jea(a) => { self.jmpifa(a, SignFlag::Zero); }
+            Instruction::Ret => { self.ret(memory); }
             Instruction::Exit => {
                 self.clock.0 += 1;
                 return Ok(())
@@ -95,7 +133,7 @@ impl CPU {
             }
         };
         self.clock.0 += 1;
-        self.register_11.0 += 9;
+        self.ip.0 += 9;
         self.execute(memory)
     }
 
@@ -111,11 +149,64 @@ impl CPU {
             Register::R8 => &mut self.registers[7],
             Register::R9 => &mut self.registers[8],
             Register::R10 => &mut self.registers[9],
-            Register::R11 => &mut self.register_11.0,
+            Register::R11 => &mut self.ip.0,
             Register::R12 => &mut self.register_12.0,
             Register::R13 => &mut self.sp,
             Register::R14 => &mut self.register_14.0,   
         }
+    }
+
+    fn read_register(&self, register: Register) -> &u32 {
+        match register {
+            Register::R1 => &self.registers[0],
+            Register::R2 => &self.registers[1],
+            Register::R3 => &self.registers[2],
+            Register::R4 => &self.registers[3],
+            Register::R5 => &self.registers[4],
+            Register::R6 => &self.registers[5],
+            Register::R7 => &self.registers[6],
+            Register::R8 => &self.registers[7],
+            Register::R9 => &self.registers[8],
+            Register::R10 => &self.registers[9],
+            Register::R11 => &self.ip.0,
+            Register::R12 => &self.register_12.0,
+            Register::R13 => &self.sp,
+            Register::R14 => &self.register_14.0,
+        }
+    }
+
+    fn set_flag_state(&mut self, state: SignFlag) {
+        match state {
+            SignFlag::Negative => {
+                self.sign_flag = true;
+                self.zero_flag = false;
+            },
+            SignFlag::Zero => {
+                self.sign_flag = false;
+                self.zero_flag = true;
+            },
+            SignFlag::Positive => {
+                self.sign_flag = false;
+                self.zero_flag = false;
+            },
+        }
+    }
+
+    fn get_flag_state(&self) -> SignFlag {
+        match (self.sign_flag, self.zero_flag) {
+            (true, false) => SignFlag::Negative,
+            (false, true) => SignFlag::Zero,
+            _ =>             SignFlag::Positive,
+        }
+    }
+
+    // todo: implement negative registers
+    fn get_reg_address(&self, r: Register) -> AbsoluteAddress {
+        AbsoluteAddress(*self.read_register(r) as u32)
+    }
+
+    fn get_absolute_address(&self, address: RelativeAddress) -> AbsoluteAddress {
+        AbsoluteAddress(address.0 as u32 + self.ip.0)
     }
 
     fn incr(&mut self, r: Register) {
@@ -123,9 +214,9 @@ impl CPU {
         *reg = reg.wrapping_add(1);
     }
 
-    fn addi(&mut self, r: Register, value: u32) {
+    fn addi(&mut self, r: Register, value: OpcodeConstant) {
         let reg = self.access_register(r);
-        *reg = reg.wrapping_add(value);
+        *reg = reg.wrapping_add(value.0);
     }
     
     fn addr(&mut self, r1: Register, r2: Register) {
@@ -168,9 +259,142 @@ impl CPU {
 
     }
 
-    fn printr(&mut self, r: Register) {
-        let val = *self.access_register(r);
+    fn printr(&self, r: Register) {
+        let val = *self.read_register(r);
         println!("{}", val);
+    }
+
+    // todo: find out word size
+    fn printm(&self, r: Register, memory: &MemoryManager) {
+        let addr = *self.read_register(r);
+        match memory.read_raw(addr as usize, 9) {
+            Ok(val) => {
+                for byte in val {
+                    print!("{:02x}", byte);
+                }
+            },
+            Err(e) => eprintln!("Error reading memory: {:?}", e),
+        }
+    }
+
+    fn printcm(&self, r: Register, memory: &MemoryManager) {
+        let addr = *self.read_register(r);
+        match memory.read_raw(addr as usize, 1) {
+            Ok(val) => {
+                for byte in val {
+                    print!("{:02x}", byte);
+                }
+            },
+            Err(e) => eprintln!("Error reading memory: {:?}", e),
+        }
+    }
+
+    fn printcr(&self, r: Register) {
+        let val = *self.read_register(r);
+        let char = match char::from_u32(val) {
+            Some(c) => c,
+            None => {
+                eprintln!("Invalid Unicode value: {}", val);
+                return;
+            }
+        };
+        print!("{}", char);
+    }
+
+    fn jmp(&mut self, r: Register) {
+        let addr = self.get_reg_address(r);
+        self.jmpa(addr);
+    }
+
+    fn jmpi(&mut self, address: RelativeAddress) {
+        let addr = self.get_absolute_address(address).0;
+        self.jmpa(AbsoluteAddress(addr));
+    }
+
+    fn jmpa(&mut self, address: AbsoluteAddress) {
+        self.ip.0 = address.0;
+    }
+
+
+    fn cmpi(&mut self, r: Register, value: OpcodeConstant) {
+        let reg_val = self.read_register(r);
+
+        let flag = match reg_val.cmp(&value.0) {
+            Ordering::Less    => SignFlag::Negative,
+            Ordering::Equal   => SignFlag::Zero,
+            Ordering::Greater => SignFlag::Positive,
+        };
+
+        self.set_flag_state(flag);
+
+        let reg = self.access_register(r);
+        *reg = reg.wrapping_sub(value.0);
+    }
+
+    fn cmpr(&mut self, r1: Register, r2: Register) {
+        let val2 = self.read_register(r2);
+        self.cmpi(r1, OpcodeConstant(*val2));
+    }
+
+    fn jmpif(&mut self, r: Register, if_flag_eq: SignFlag) {
+        let abs = self.get_reg_address(r);
+        self.jmpifa(abs, if_flag_eq);
+    }
+
+    fn jmpifi(&mut self, address: RelativeAddress, if_flag_eq: SignFlag) {
+        let abs = self.get_absolute_address(address);
+        self.jmpifa(abs, if_flag_eq);
+    }
+
+    fn jmpifa(&mut self, address: AbsoluteAddress, if_flag_eq: SignFlag) {
+        if if_flag_eq != self.get_flag_state() {
+            return;
+        }
+        self.jmpa(address);
+    }
+
+    fn ret(&mut self, memory: &mut MemoryManager) {
+        if let Ok(return_address) = memory.pop_stack() {
+            self.ip.0 = return_address;
+        } else {
+            eprintln!("Stack underflow on RET");
+        }
+    }
+
+    fn popr(&mut self, r: Register, memory: &mut MemoryManager) {
+        if let Ok(value) = memory.pop_stack() {
+            let reg = self.access_register(r);
+            *reg = value;
+        } else {
+            eprintln!("Stack underflow on POP");
+        }
+    }
+
+    fn popm(&mut self, r: Register, memory: &mut MemoryManager) {
+        if let Ok(value) = memory.pop_stack() {
+            let reg = self.access_register(r);
+            *reg = value;
+        } else {
+            eprintln!("Stack underflow on POP");
+        }
+    }
+
+    fn sleep(&mut self, cycles: u32) {
+        if cycles == 0 {
+            self.sleep = SleepState::Indefinite;
+        } else {
+            self.sleep = SleepState::Cycles(cycles);
+        }   
+    }
+
+    // todo implement
+    fn input(&mut self, r: Register /* , i: Input */) {
+
+    }
+
+    // todo implement
+    fn inputc(&mut self, r: Register /* , i: Input */) {
+        
     }
 }
 
@@ -184,7 +408,7 @@ impl fmt::Display for CPU {
         for r in &self.registers {
             regs.push(*r);
         }
-        regs.push(self.register_11.0);
+        regs.push(self.ip.0);
         regs.push(self.register_12.0);
         regs.push(self.sp);
         regs.push(self.register_14.0);

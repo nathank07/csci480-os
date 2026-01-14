@@ -2,7 +2,7 @@ use std::u8;
 
 use regex::{Regex};
 
-use crate::cpu::cpu::Register;
+use crate::cpu::cpu::{InstructionPointer, Register};
 
 #[derive(Debug)]
 pub struct AbsoluteAddress(pub u32);
@@ -50,11 +50,11 @@ pub enum Instruction {
     Cmpi(Register, OpcodeConstant),
     Cmpr(Register, Register),
     Jlt(Register),
-    Jlti(OpcodeConstant),
+    Jlti(RelativeAddress),
     Jlta(AbsoluteAddress),
     Jgt(Register),
     Jgti(RelativeAddress),
-    Jgta(RelativeAddress),
+    Jgta(AbsoluteAddress),
     Je(Register),
     Jei(RelativeAddress),
     Jea(AbsoluteAddress),
@@ -105,11 +105,11 @@ impl Instruction {
             "cmpi"    => Self::Cmpi(Self::parse_register(arg1?)?, Self::parse_constant(arg2?)?),
             "cmpr"    => Self::Cmpr(Self::parse_register(arg1?)?, Self::parse_register(arg2?)?),
             "jlt"     => Self::Jlt(Self::parse_register(arg1?)?),
-            "jlti"    => Self::Jlti(Self::parse_constant(arg1?)?),
+            "jlti"    => Self::Jlti(Self::parse_relative_address(arg1?)?),
             "jlta"    => Self::Jlta(Self::parse_absolute_address(arg1?)?),
             "jgt"     => Self::Jgt(Self::parse_register(arg1?)?),
             "jgti"    => Self::Jgti(Self::parse_relative_address(arg1?)?),
-            "jgta"    => Self::Jgta(Self::parse_relative_address(arg1?)?),
+            "jgta"    => Self::Jgta(Self::parse_absolute_address(arg1?)?),
             "je"      => Self::Je(Self::parse_register(arg1?)?),
             "jei"     => Self::Jei(Self::parse_relative_address(arg1?)?),
             "jea"     => Self::Jea(Self::parse_absolute_address(arg1?)?),
@@ -217,11 +217,11 @@ impl Instruction {
             Self::Cmpi(r, c)    =>   (Opcode::Cmpi    as u8,      get_r(r),     get_c(c)),
             Self::Cmpr(r1, r2)  =>   (Opcode::Cmpr    as u8,      get_r(r1),    get_r(r2)),
             Self::Jlt(r)        =>   (Opcode::Jlt     as u8,      get_r(r),     0),
-            Self::Jlti(c)       =>   (Opcode::Jlti    as u8,      get_c(c),     0),
+            Self::Jlti(rel)       =>   (Opcode::Jlti    as u8,    get_rel(rel), 0),
             Self::Jlta(abs)     =>   (Opcode::Jlta    as u8,      get_abs(abs), 0),
             Self::Jgt(r)        =>   (Opcode::Jgt     as u8,      get_r(r),     0),
             Self::Jgti(rel)     =>   (Opcode::Jgti    as u8,      get_rel(rel), 0),
-            Self::Jgta(rel)     =>   (Opcode::Jgta    as u8,      get_rel(rel), 0),
+            Self::Jgta(abs)     =>   (Opcode::Jgta    as u8,      get_abs(abs), 0),
             Self::Je(r)         =>   (Opcode::Je      as u8,      get_r(r),     0),
             Self::Jei(rel)      =>   (Opcode::Jei     as u8,      get_rel(rel), 0),
             Self::Jea(abs)      =>   (Opcode::Jea     as u8,      get_abs(abs), 0),
@@ -276,11 +276,11 @@ impl Instruction {
             Opcode::Cmpi => Some(Instruction::Cmpi(Register::new(arg1)?, OpcodeConstant(arg2))),
             Opcode::Cmpr => Some(Instruction::Cmpr(Register::new(arg1)?, Register::new(arg2)?)),
             Opcode::Jlt => Some(Instruction::Jlt(Register::new(arg1)?)),
-            Opcode::Jlti => Some(Instruction::Jlti(OpcodeConstant(arg1))),
+            Opcode::Jlti => Some(Instruction::Jlti(RelativeAddress(arg1 as i32))),
             Opcode::Jlta => Some(Instruction::Jlta(AbsoluteAddress(arg1))),
             Opcode::Jgt => Some(Instruction::Jgt(Register::new(arg1)?)),
             Opcode::Jgti => Some(Instruction::Jgti(RelativeAddress(arg1 as i32))),
-            Opcode::Jgta => Some(Instruction::Jgta(RelativeAddress(arg1 as i32))),
+            Opcode::Jgta => Some(Instruction::Jgta(AbsoluteAddress(arg1))),
             Opcode::Je => Some(Instruction::Je(Register::new(arg1)?)),
             Opcode::Jei => Some(Instruction::Jei(RelativeAddress(arg1 as i32))),
             Opcode::Jea => Some(Instruction::Jea(AbsoluteAddress(arg1))),
@@ -297,6 +297,4 @@ impl Instruction {
             Opcode::SetPriorityI => Some(Instruction::SetPriorityI(OpcodeConstant(arg1))),
         }
     }
-
-    
 }
