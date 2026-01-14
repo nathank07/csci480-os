@@ -1,10 +1,12 @@
 use core::fmt;
 
-use crate::instructions::opcode::{Instruction, OpcodeConstant};
+use crate::{instructions::opcode::{Instruction, OpcodeConstant}, memory::MemoryManager};
 
 #[derive(Debug, Copy, Clone)]
 pub enum Register {
-    R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14
+    R1,  R2,  R3,  R4, R5, 
+    R6,  R7,  R8,  R9, R10, 
+    R11, R12, R13, R14
 }
 
 impl Register {
@@ -73,23 +75,26 @@ impl CPU {
         }
     }
 
-    pub fn execute(&mut self, instruction: Instruction) -> Result<(), String> {
+    pub fn execute(&mut self, memory: &mut MemoryManager) -> Result<(), String> {
+        let instruction = memory.read_instr(self.register_11.0 as usize).map_err(|e| format!("{:?}", e))?;
         match instruction {
-            Instruction::Incr(r) => {
-                self.increment(r);
-            }
-            Instruction::Addi(r, OpcodeConstant(value)) => {
-                self.addi(r, value);
-            }
-            Instruction::Addr(r1, r2) => {
-                self.addr(r1, r2);
+            Instruction::Incr(r) => {self.increment(r); }
+            Instruction::Addi(r, OpcodeConstant(value)) => { self.addi(r, value); }
+            Instruction::Addr(r1, r2) => { self.addr(r1, r2); }
+            Instruction::Pushr(r) => { self.pushr(r, memory); }
+            Instruction::Pushi(v) => { self.pushi(v, memory); }
+            Instruction::Movi(r, v) => { self.movi(r, v); }
+            Instruction::Exit => {
+                self.clock.0 += 1;
+                return Ok(())
             }
             _ => {
                 println!("Unimplemented instruction: {:?}", instruction);
             }
         };
         self.clock.0 += 1;
-        Ok(())
+        self.register_11.0 += 9;
+        self.execute(memory)
     }
 
     fn access_register(&mut self, register: Register) -> &mut u32 {
@@ -126,6 +131,22 @@ impl CPU {
         let reg1 = self.access_register(r1);
         *reg1 = reg1.wrapping_add(reg2);
     }
+
+    fn pushr(&mut self, r: Register, memory: &mut MemoryManager) {
+        let reg = *self.access_register(r);
+        self.sp = self.sp.wrapping_sub(4);
+        memory.push_stack(reg);
+    }
+
+    fn pushi(&mut self, v: OpcodeConstant, memory: &mut MemoryManager) {
+        self.sp = self.sp.wrapping_sub(4);
+        memory.push_stack(v.0);
+    }
+
+    fn movi(&mut self, r: Register, v: OpcodeConstant) {
+        let reg = self.access_register(r);
+        *reg = v.0;
+    }
 }
 
 impl fmt::Display for CPU {
@@ -138,13 +159,9 @@ impl fmt::Display for CPU {
         for r in &self.registers {
             regs.push(*r);
         }
-        // 11: instruction pointer
         regs.push(self.register_11.0);
-        // 12: process id
         regs.push(self.register_12.0);
-        // 13: stack pointer (sp)
         regs.push(self.sp);
-        // 14: global memory start
         regs.push(self.register_14.0);
 
         let cols = 7;

@@ -163,7 +163,7 @@ impl Instruction {
         }
     }
 
-    pub fn get_instruction_as_bytes(&self) -> [u8; 9] {
+    pub fn to_bytes(&self) -> [u8; 9] {
         fn get_c (c: &OpcodeConstant) -> u32 {
             c.0
         }

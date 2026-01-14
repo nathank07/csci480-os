@@ -1,3 +1,4 @@
 movi r1, $1 ; test 
 incr r1     ; comment
 printr r1   ;
+exit

@@ -7,39 +7,40 @@ use crate::{cpu::cpu::CPU, instructions::opcode::Instruction, memory::MemoryMana
 pub struct MidOS {
     cpu: CPU,
     memory: MemoryManager,
-    current_address: usize,
 }
 
 impl MidOS {
-    pub fn new(mem_size: usize) -> MidOS {
+    pub fn new(mem_size: usize, stack_limit: usize, heap_limit: usize, global_limit: usize) -> MidOS {
+        let mem = MemoryManager::new(mem_size, stack_limit, heap_limit, global_limit);
         MidOS {
             cpu: CPU::new(),
-            memory: MemoryManager::new(mem_size),
-            current_address: 0,
+            memory: mem,
         }
     }
 
-    pub fn load_file_into_memory(&mut self, file_path: &str) -> Option<()> {
-        let file = File::open(file_path).ok()?;
+    pub fn load_file_into_memory(&mut self, file_path: &str) -> Result<(), String> {
+        let file = File::open(file_path).map_err(|e| format!("Failed to open file: {}", e))?;
         let reader = io::BufReader::new(file);
-        let re = Regex::new(r"^\s*;*\s*$").unwrap();
+        
+        let comment_re = Regex::new(r"^\s*(?:;.*)?$").unwrap();
 
-        for line in reader.lines() {
-            let line = line.ok()?;
-            if re.is_match(&line) {
-                //skip empty lines / comment only lines
+        for (index, line_result) in reader.lines().enumerate() {
+            let line = line_result.map_err(|e| format!("Line {}: Read error: {}", index + 1, e))?;
+            
+            if comment_re.is_match(&line) {
                 continue;
             }
 
-            Instruction::parse_string(&line)
-                .map(|instr| Instruction::get_instruction_as_bytes(&instr))
-                .and_then(|bytes| self.memory.write(self.current_address, &bytes).ok())
-                .ok_or_else(|| format!("Failed to parse or write instruction: {}", line)).ok()?;
+            let instr = Instruction::parse_string(&line)
+                .ok_or_else(|| format!("Line {}: Syntax error: '{}'", index + 1, line))?;
 
-            self.current_address += 9;
+
+            self.memory.write_instr(&instr)
+                .map_err(|e| format!("Line {}: Memory Error: {:?}", index + 1, e))?;
+
         }
 
-        Some(())
+        Ok(())
     }
 
     pub fn dump_memory(&self) {
@@ -48,28 +49,7 @@ impl MidOS {
     }
 
     pub fn run(&mut self) -> Option<()> {
-        for i in (0..=self.current_address - 9).step_by(9) {
-            let instr_bytes = self.memory.read(i, 9);
-            let bytes = match instr_bytes {
-                Err(e) => {
-                    eprintln!("Error reading instruction {}: {:?}", i, e);
-                    return None;
-                }
-                Ok(bytes) => bytes,
-            };
-            let instruction = Instruction::from_bytes(bytes.try_into().expect("Slice should be exactly 9 bytes"))?;
-            match self.cpu.execute(instruction) {
-                Ok(()) => {
-                    
-                }
-                Err(e) => {
-                    eprintln!("Error executing instruction at address {}: {}", i, e);
-                    return None;
-                }
-            }
-        }
-
-        Some(())
+        self.cpu.execute(&mut self.memory).ok()
     }
 
 }
