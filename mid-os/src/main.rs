@@ -16,7 +16,5 @@ fn main() {
         }
     }
 
-    os.dump_memory();
     os.run();
-    os.dump_memory();
 }

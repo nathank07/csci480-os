@@ -1,6 +1,6 @@
 use std::u8;
 
-use regex::{Regex, bytes};
+use regex::{Regex};
 
 use crate::cpu::cpu::Register;
 
@@ -142,7 +142,8 @@ impl Instruction {
         let mut chars = s.chars();
         
         match chars.next() {
-            Some('$') | Some('#') => chars.next().map(|c| OpcodeConstant(c as u32)),
+            Some('$') => chars.next().map(|c| OpcodeConstant(c as u32)),
+            Some('#') => s[1..].parse::<u32>().ok().map(OpcodeConstant),
             _ => None
         }
     }

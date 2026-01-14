@@ -78,12 +78,14 @@ impl CPU {
     pub fn execute(&mut self, memory: &mut MemoryManager) -> Result<(), String> {
         let instruction = memory.read_instr(self.register_11.0 as usize).map_err(|e| format!("{:?}", e))?;
         match instruction {
-            Instruction::Incr(r) => {self.increment(r); }
+            Instruction::Incr(r) => {self.incr(r); }
             Instruction::Addi(r, OpcodeConstant(value)) => { self.addi(r, value); }
             Instruction::Addr(r1, r2) => { self.addr(r1, r2); }
             Instruction::Pushr(r) => { self.pushr(r, memory); }
             Instruction::Pushi(v) => { self.pushi(v, memory); }
             Instruction::Movi(r, v) => { self.movi(r, v); }
+            Instruction::Movr(r1, r2) => { self.movr(r1, r2); }
+            Instruction::Printr(r) => { self.printr(r); }
             Instruction::Exit => {
                 self.clock.0 += 1;
                 return Ok(())
@@ -116,7 +118,7 @@ impl CPU {
         }
     }
 
-    fn increment(&mut self, r: Register) {
+    fn incr(&mut self, r: Register) {
         let reg = self.access_register(r);
         *reg = reg.wrapping_add(1);
     }
@@ -146,6 +148,29 @@ impl CPU {
     fn movi(&mut self, r: Register, v: OpcodeConstant) {
         let reg = self.access_register(r);
         *reg = v.0;
+    }
+
+    fn movr(&mut self, r1: Register, r2: Register) {
+        let val = *self.access_register(r2);
+        let reg1 = self.access_register(r1);
+        *reg1 = val;
+    }
+
+    fn movmr(&mut self, r1: Register, r2: Register) {
+
+    }
+
+    fn movrm(&mut self, r1: Register, r2: Register) {
+
+    }
+
+    fn movmm(&mut self, r1: Register, r2: Register) {
+
+    }
+
+    fn printr(&mut self, r: Register) {
+        let val = *self.access_register(r);
+        println!("{}", val);
     }
 }
 
