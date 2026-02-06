@@ -5,7 +5,6 @@ use crate::{instructions::opcode::Instruction, memory};
 #[derive(Debug)]
 pub enum MemoryError {
     OutOfBounds,
-    ReadOnlySegment,
     NoInstructionFound,
     StackOverflow,
     StackUnderflow
