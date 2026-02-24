@@ -1,5 +1,5 @@
 inputc r1
-movi r2, #900000000
+movi r2, #1000000
 printr r2
 sleep r2
 sleep r2
@@ -9,4 +9,5 @@ sleep r2
 sleep r2
 sleep r2
 printr r1
+printcr r1
 exit
