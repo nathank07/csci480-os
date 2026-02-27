@@ -6,16 +6,18 @@
 #include <ostream>
 #include <span>
 #include <vector>
-#include <unordered_set>
+#include <ranges>
 
 class MemoryManager {
 
     struct MemoryArea {
-        std::size_t ptr;
-        std::size_t limit;
+        uint32_t ptr;
+        uint32_t limit;
     };
 
-    std::size_t size;
+    uint32_t size;
+    uint16_t page_size = 256;
+    std::vector<uint32_t> pages;
     std::vector<uint8_t> memory;
 
     MemoryArea code;
@@ -25,14 +27,18 @@ class MemoryManager {
 
 public:
 
-    MemoryManager(std::size_t size = 65536, std::size_t code_limit = 4096, std::size_t global_limit = 4096, std::size_t stack_limit = 8192)
+    MemoryManager(uint32_t size = 65536, uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
         : size(size)
         , memory(size, 0)
         , code{ 0, code_limit }
         , global{ code_limit, code_limit + global_limit }
         , heap{ code_limit + global_limit, size - stack_limit }
         , stack{ size, size - stack_limit }
-    {}
+    {
+        for (uint32_t i = 0; i < size; i += page_size) {
+            pages.push_back(i);
+        }
+    }
 
     enum class Error {
         OutOfBounds,
@@ -42,18 +48,40 @@ public:
     };
 
 
-    std::expected<std::span<const uint8_t>, Error> read_raw(std::size_t addr, std::size_t size_bytes) const {
-        if (addr + size_bytes > size || addr + size_bytes < addr)
-            return std::unexpected(Error::OutOfBounds);
-
-        return std::span<const uint8_t>(memory.data() + addr, size_bytes);
+    std::expected<const uint8_t, Error> read_raw_byte(uint32_t addr) const {
+        if (addr > size) return std::unexpected(Error::OutOfBounds);
+        uint32_t page = addr >> 8;
+        uint32_t offset = addr & 0xFF;
+        return memory[pages[page] + offset];
     }
 
-    std::expected<void, Error> write_raw(std::size_t addr, std::span<const uint8_t> chunk) {
-        if (addr + chunk.size() > size || addr + chunk.size() < addr)
-            return std::unexpected(Error::OutOfBounds);
+    std::expected<void, Error> write_raw_byte(uint32_t addr, const uint8_t byte) {
+        if (addr > size) return std::unexpected(Error::OutOfBounds);
+        uint32_t page = addr >> 8;
+        uint32_t offset = addr & 0xFF;
+        memory[pages[page] + offset] = byte;
+        return {};
+    }
 
-        std::memcpy(memory.data() + addr, chunk.data(), chunk.size());
+    std::expected<std::vector<uint8_t>, Error> read_raw(uint32_t addr, uint32_t size_bytes) const {
+        std::vector<uint8_t> v;
+        v.reserve(size_bytes);
+
+        for (uint32_t i = 0; i < size_bytes; i++) {
+            auto byte = read_raw_byte(addr + i);
+            if (!byte) return std::unexpected(byte.error());
+            v.push_back(*byte);
+        }
+
+        return v;
+    }
+
+    std::expected<void, Error> write_raw(uint32_t addr, std::span<const uint8_t> chunk) {
+        for (uint32_t i = 0; i < chunk.size(); i++) {
+            auto ok = write_raw_byte(addr + i, chunk[i]);
+            if (!ok) return ok;
+        }
+
         return {};
     }
 
@@ -65,12 +93,13 @@ public:
             .transform([&]() { code.ptr += 9; });
     }
 
-    std::expected<std::array<uint8_t, 9>, Error> read_instr(std::size_t addr) {
-        if (addr + 9 > size || addr + 9 < addr)
-            return std::unexpected(Error::OutOfBounds);
-
+    std::expected<std::array<uint8_t, 9>, Error> read_instr(uint32_t addr) {
         std::array<uint8_t, 9> bytes;
-        std::memcpy(bytes.data(), memory.data() + addr, 9);
+        for (uint32_t i = 0; i < 9; i++) {
+            auto byte = read_raw_byte(addr + i);
+            if (!byte) return std::unexpected(byte.error());
+            bytes[i] = *byte;
+        }
         return bytes;
     }
 
@@ -101,7 +130,7 @@ public:
     }
 
     friend std::ostream& operator<<(std::ostream& os, const MemoryManager& mm) {
-        for (std::size_t i = 0; i < 256; ++i) {
+        for (uint32_t i = 0; i < 256; ++i) {
             if (i > 0 && i % 9 == 0)
                 os << '\n';
             os << std::hex << std::setfill('0') << std::setw(2)
