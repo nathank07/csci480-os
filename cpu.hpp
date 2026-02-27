@@ -3,7 +3,6 @@
 #include "instructions.hpp"
 #include "memory.hpp"
 #include "utils.hpp"
-#include <optional>
 #include <cstdint>
 #include <variant>
 #include <iostream>
@@ -103,10 +102,34 @@ private:
         return Instruction::AbsoluteAddress{ip.v + address.v};
     }
 
+    bool advance_ip(const Instruction::ISumT& sum_type) {
+        return std::visit(overloads {
+            [&](Instruction::Jmp& i)          { return false; },
+            [&](Instruction::Jmpi& i)         { return false; },
+            [&](Instruction::Jmpa& i)         { return false; },
+            [&](Instruction::Jlt& i)          { return false; },
+            [&](Instruction::Jlti& i)         { return false; },
+            [&](Instruction::Jlta& i)         { return false; },
+            [&](Instruction::Jgt& i)          { return false; },
+            [&](Instruction::Jgti& i)         { return false; },
+            [&](Instruction::Jgta& i)         { return false; },
+            [&](Instruction::Je& i)           { return false; },
+            [&](Instruction::Jei& i)          { return false; },
+            [&](Instruction::Jea& i)          { return false; },
+            [&](Instruction::Call& i)         { return false; },
+            [&](Instruction::Callm& i)        { return false; },
+            [&](Instruction::Ret&)            { return false; },
+            [&](Instruction::Exit&)           { return false; },
+            [&](auto&&)                       { return true; },
+        }, sum_type);
+    }
+
     using AA = Instruction::AbsoluteAddress;
     using RA = Instruction::RelativeAddress;
     using Imm = Instruction::Immediate;
 
+    // **the functions marked auto are std::expected<void, MemoryError>. Manually
+    // defining the template for each of them is very ugly though. 
     void incr(Register r) { mut_reg(r) += 1; }
     void addi(Register r, Imm i) { mut_reg(r) += i.v; }
     void addr(Register r1, Register r2) { mut_reg(r1) += read_reg(r2); }
@@ -180,7 +203,7 @@ private:
     auto call(Register r, auto& m) {
         return m.push_stack(ip.v + 9)
             .transform([&]() {
-                ip.v += read_reg(r);
+                ip.v += static_cast<int32_t>(read_reg(r));
             });
     }
     auto callm(Register r, auto& m) {
@@ -189,7 +212,7 @@ private:
                 return m.read_raw(read_reg(r), 4);
             })
             .transform([&](auto&& bytes) {
-                uint32_t v;
+                int32_t v;
                 std::memcpy(&v, bytes.data(), 4);
                 ip.v += v;
             });
@@ -246,23 +269,11 @@ private:
 
 public:
 
-    struct CharEncodingError {};
-
     template <std::size_t S, std::size_t C, std::size_t G, std::size_t St>
-    using Error = std::variant<CharEncodingError, Instruction::Error, typename MemoryManager<S, C, G, St>::Error>;
+    using Error = std::variant<Instruction::Error, typename MemoryManager<S, C, G, St>::Error>;
 
     template <std::size_t S, std::size_t C, std::size_t G, std::size_t St>
     inline std::expected<void, Error<S, C, G, St>> execute(MemoryManager<S, C, G, St>& m, std::istream& input) {
-
-        using E = Error<S, C, G, St>;
-        using Ok = std::expected<void, E>;
-        using MemE = typename MemoryManager<S, C, G, St>::Error;
-
-        auto ok = []() -> Ok { return {}; };
-        auto try_mem = [](auto res) -> Ok {
-            if (!res) return std::unexpected(E{res.error()});
-            return {};
-        };
 
         for(;;) {
 
@@ -290,84 +301,64 @@ public:
             }
 
             auto bytes_res = m.read_instr(ip.v);
-            if (!bytes_res) return std::unexpected(E{bytes_res.error()});
+            if (!bytes_res) return std::unexpected(Error<S, C, G, St>{bytes_res.error()});
 
             auto instr_res = Instruction::from_bytes(*bytes_res);
-            if (!instr_res) return std::unexpected(E{instr_res.error()});
+            if (!instr_res) return std::unexpected(Error<S, C, G, St>{instr_res.error()});
             auto instr = *instr_res;
 
-            // Jump/IP instructions - avoid advancing ip
-            Ok jump_err = ok();
-            auto is_jump = overloads {
-                [&](Instruction::Jmp& i)   { jmp(i.r); return true; },
-                [&](Instruction::Jmpi& i)  { jmpi(i.addr); return true; },
-                [&](Instruction::Jmpa& i)  { jmpa(i.addr); return true; },
-                [&](Instruction::Jlt& i)   { jmpif(i.r, Flag::Negative{}); return true; },
-                [&](Instruction::Jlti& i)  { jmpifi(i.addr, Flag::Negative{}); return true; },
-                [&](Instruction::Jlta& i)  { jmpifa(i.addr, Flag::Negative{}); return true; },
-                [&](Instruction::Jgt& i)   { jmpif(i.r, Flag::Positive{}); return true; },
-                [&](Instruction::Jgti& i)  { jmpifi(i.addr, Flag::Positive{}); return true; },
-                [&](Instruction::Jgta& i)  { jmpifa(i.addr, Flag::Positive{}); return true; },
-                [&](Instruction::Je& i)    { jmpif(i.r, Flag::Zero{}); return true; },
-                [&](Instruction::Jei& i)   { jmpifi(i.addr, Flag::Zero{}); return true; },
-                [&](Instruction::Jea& i)   { jmpifa(i.addr, Flag::Zero{}); return true; },
-                [&](Instruction::Call& i)   -> bool {
-                    jump_err = try_mem(call(i.r, m));
-                    return true;
-                },
-                [&](Instruction::Callm& i)  -> bool {
-                    jump_err = try_mem(callm(i.r, m));
-                    return true;
-                },
-                [&](Instruction::Ret&)      -> bool {
-                    jump_err = try_mem(ret(m));
-                    return true;
-                },
-                [&](auto&&) { return false; }
-            };
-
-            if (std::visit(is_jump, instr)) {
-                if (!jump_err) return jump_err;
-                clock.v += 1;
-                continue;
-            }
-
+            using Res = std::expected<void, typename MemoryManager<S, C, G, St>::Error>;
             auto result = std::visit(overloads {
-                [&](Instruction::Incr& i)         -> Ok { incr(i.r); return ok(); },
-                [&](Instruction::Addi& i)         -> Ok { addi(i.r, i.i); return ok(); },
-                [&](Instruction::Addr& i)         -> Ok { addr(i.r1, i.r2); return ok(); },
-                [&](Instruction::Pushr& i)        -> Ok { return try_mem(pushr(i.r, m)); },
-                [&](Instruction::Pushi& i)        -> Ok { return try_mem(pushi(i.i, m)); },
-                [&](Instruction::Movi& i)         -> Ok { movi(i.r, i.i); return ok(); },
-                [&](Instruction::Movr& i)         -> Ok { movr(i.r1, i.r2); return ok(); },
-                [&](Instruction::Movmr& i)        -> Ok { return try_mem(movmr(i.r1, i.r2, m)); },
-                [&](Instruction::Movrm& i)        -> Ok { return try_mem(movrm(i.r1, i.r2, m)); },
-                [&](Instruction::Movmm& i)        -> Ok { return try_mem(movmm(i.r1, i.r2, m)); },
-                [&](Instruction::Printr& i)       -> Ok { printr(i.r); return ok(); },
-                [&](Instruction::Printm& i)       -> Ok { return try_mem(printm(i.r, m)); },
-                [&](Instruction::Printcr& i)      -> Ok { printcr(i.r); return ok(); },
-                [&](Instruction::Printcm& i)      -> Ok { return try_mem(printcm(i.r, m)); },
-                [&](Instruction::Cmpi& i)         -> Ok { cmpi(i.r, i.i); return ok(); },
-                [&](Instruction::Cmpr& i)         -> Ok { cmpr(i.r1, i.r2); return ok(); },
-                [&](Instruction::Popr& i)         -> Ok { return try_mem(popr(i.r, m)); },
-                [&](Instruction::Popm& i)         -> Ok { return try_mem(popm(i.r, m)); },
-                [&](Instruction::Sleep& i)        -> Ok { sleep_(i.r); return ok(); },
-                [&](Instruction::Input& i)        -> Ok { this->input(i.r, input); return ok(); },
-                [&](Instruction::Inputc& i)       -> Ok { inputc(i.r, input); return ok(); },
-                [&](Instruction::SetPriority& i)  -> Ok { set_priority(i.r, m); return ok(); },
-                [&](Instruction::SetPriorityI& i) -> Ok { set_priority_imm(i.i, m); return ok(); },
-                [&](Instruction::Exit&)           -> Ok { clock.v += 1; return ok(); },
-                [&](auto&&)                       -> Ok { return ok(); }
+                [&](Instruction::Incr& i)    -> Res { incr(i.r); return {}; },
+                [&](Instruction::Addi& i)    -> Res { addi(i.r, i.i); return {}; },
+                [&](Instruction::Addr& i)    -> Res { addr(i.r1, i.r2); return {}; },
+                [&](Instruction::Pushr& i)   -> Res { return pushr(i.r, m); },
+                [&](Instruction::Pushi& i)   -> Res { return pushi(i.i, m); },
+                [&](Instruction::Movi& i)    -> Res { movi(i.r, i.i); return {}; },
+                [&](Instruction::Movr& i)    -> Res { movr(i.r1, i.r2); return {}; },
+                [&](Instruction::Movmr& i)   -> Res { return movmr(i.r1, i.r2, m); },
+                [&](Instruction::Movrm& i)   -> Res { return movrm(i.r1, i.r2, m); },
+                [&](Instruction::Movmm& i)   -> Res { return movmm(i.r1, i.r2, m); },
+                [&](Instruction::Printr& i)  -> Res { printr(i.r); return {}; },
+                [&](Instruction::Printm& i)  -> Res { return printm(i.r, m); },
+                [&](Instruction::Printcr& i) -> Res { printcr(i.r); return {}; },
+                [&](Instruction::Printcm& i) -> Res { return printcm(i.r, m); },
+                [&](Instruction::Cmpi& i)    -> Res { cmpi(i.r, i.i); return {}; },
+                [&](Instruction::Cmpr& i)    -> Res { cmpr(i.r1, i.r2); return {}; },
+                [&](Instruction::Popr& i)    -> Res { return popr(i.r, m); },
+                [&](Instruction::Popm& i)    -> Res { return popm(i.r, m); },
+                [&](Instruction::Sleep& i)   -> Res { sleep_(i.r); return {}; },
+                [&](Instruction::Input& i)   -> Res { this->input(i.r, input); return {}; },
+                [&](Instruction::Inputc& i)  -> Res { inputc(i.r, input); return {}; },
+                [&](Instruction::Jmp& i)     -> Res { jmp(i.r); return {}; },
+                [&](Instruction::Jmpi& i)    -> Res { jmpi(i.addr); return {}; },
+                [&](Instruction::Jmpa& i)    -> Res { jmpa(i.addr); return {}; },
+                [&](Instruction::Jlt& i)     -> Res { jmpif(i.r, Flag::Negative{}); return {}; },
+                [&](Instruction::Jlti& i)    -> Res { jmpifi(i.addr, Flag::Negative{}); return {}; },
+                [&](Instruction::Jlta& i)    -> Res { jmpifa(i.addr, Flag::Negative{}); return {}; },
+                [&](Instruction::Jgt& i)     -> Res { jmpif(i.r, Flag::Positive{}); return {}; },
+                [&](Instruction::Jgti& i)    -> Res { jmpifi(i.addr, Flag::Positive{}); return {}; },
+                [&](Instruction::Jgta& i)    -> Res { jmpifa(i.addr, Flag::Positive{}); return {}; },
+                [&](Instruction::Je& i)      -> Res { jmpif(i.r, Flag::Zero{}); return {}; },
+                [&](Instruction::Jei& i)     -> Res { jmpifi(i.addr, Flag::Zero{}); return {}; },
+                [&](Instruction::Jea& i)     -> Res { jmpifa(i.addr, Flag::Zero{}); return {}; },
+                [&](Instruction::Call& i)    -> Res { return call(i.r, m); },
+                [&](Instruction::Callm& i)   -> Res { return callm(i.r, m); },
+                [&](Instruction::Ret&)       -> Res { return ret(m); },
+                [&](Instruction::Exit&)      -> Res { return {}; },
+                [&](Instruction::SetPriority& i)  -> Res { set_priority(i.r, m); return {}; },
+                [&](Instruction::SetPriorityI& i) -> Res { set_priority_imm(i.i, m); return {}; },
             }, instr);
 
-            if (std::holds_alternative<Instruction::Exit>(instr)) {
-                return result;
-            }
-
-            if (!result) return result;
+            if (!result) return std::unexpected(Error<S, C, G, St>{result.error()});
 
             clock.v += 1;
-            ip.v += 9;
+            if (advance_ip(instr)) ip.v += 9;
+
+            if (std::holds_alternative<Instruction::Exit>(instr)) {
+                return {};
+            }
+
         }
     }
 };
