@@ -1,14 +1,13 @@
 #pragma once
-#include <array>
 #include <cstdint>
 #include <expected>
 #include <cstring>
 #include <iomanip>
 #include <ostream>
 #include <span>
+#include <vector>
+#include <unordered_set>
 
-
-template <std::size_t Size, std::size_t CodeLimit, std::size_t GlobalLimit, std::size_t StackLimit>
 class MemoryManager {
 
     struct MemoryArea {
@@ -16,13 +15,24 @@ class MemoryManager {
         std::size_t limit;
     };
 
-    std::array<uint8_t, Size> memory{};
-    MemoryArea code = { 0, CodeLimit };
-    MemoryArea global = { CodeLimit, CodeLimit + GlobalLimit };
-    MemoryArea heap = { CodeLimit + GlobalLimit, Size - StackLimit };
-    MemoryArea stack = { Size, Size - StackLimit };
+    std::size_t size;
+    std::vector<uint8_t> memory;
+
+    MemoryArea code;
+    MemoryArea global;
+    MemoryArea heap;
+    MemoryArea stack;
 
 public:
+
+    MemoryManager(std::size_t size = 65536, std::size_t code_limit = 4096, std::size_t global_limit = 4096, std::size_t stack_limit = 8192)
+        : size(size)
+        , memory(size, 0)
+        , code{ 0, code_limit }
+        , global{ code_limit, code_limit + global_limit }
+        , heap{ code_limit + global_limit, size - stack_limit }
+        , stack{ size, size - stack_limit }
+    {}
 
     enum class Error {
         OutOfBounds,
@@ -33,14 +43,14 @@ public:
 
 
     std::expected<std::span<const uint8_t>, Error> read_raw(std::size_t addr, std::size_t size_bytes) const {
-        if (addr + size_bytes > Size || addr + size_bytes < addr)
+        if (addr + size_bytes > size || addr + size_bytes < addr)
             return std::unexpected(Error::OutOfBounds);
 
         return std::span<const uint8_t>(memory.data() + addr, size_bytes);
     }
 
     std::expected<void, Error> write_raw(std::size_t addr, std::span<const uint8_t> chunk) {
-        if (addr + chunk.size() > Size || addr + chunk.size() < addr)
+        if (addr + chunk.size() > size || addr + chunk.size() < addr)
             return std::unexpected(Error::OutOfBounds);
 
         std::memcpy(memory.data() + addr, chunk.data(), chunk.size());
@@ -56,7 +66,7 @@ public:
     }
 
     std::expected<std::array<uint8_t, 9>, Error> read_instr(std::size_t addr) {
-        if (addr + 9 > Size || addr + 9 < addr)
+        if (addr + 9 > size || addr + 9 < addr)
             return std::unexpected(Error::OutOfBounds);
 
         std::array<uint8_t, 9> bytes;
@@ -78,7 +88,7 @@ public:
     }
 
     std::expected<uint32_t, Error> pop_stack() {
-        if (stack.ptr >= Size) 
+        if (stack.ptr >= size) 
             return std::unexpected(Error::StackUnderflow);
         
         return read_raw(stack.ptr, 4)
@@ -101,4 +111,3 @@ public:
     }
 };
 
-using DefaultMemory = MemoryManager<65536, 4096, 4096, 8192>;

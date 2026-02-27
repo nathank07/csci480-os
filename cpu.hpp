@@ -269,11 +269,9 @@ private:
 
 public:
 
-    template <std::size_t S, std::size_t C, std::size_t G, std::size_t St>
-    using Error = std::variant<Instruction::Error, typename MemoryManager<S, C, G, St>::Error>;
+    using Error = std::variant<Instruction::Error, MemoryManager::Error>;
 
-    template <std::size_t S, std::size_t C, std::size_t G, std::size_t St>
-    inline std::expected<void, Error<S, C, G, St>> execute(MemoryManager<S, C, G, St>& m, std::istream& input) {
+    inline std::expected<void, Error> execute(MemoryManager& m, std::istream& input) {
 
         for(;;) {
 
@@ -301,13 +299,13 @@ public:
             }
 
             auto bytes_res = m.read_instr(ip.v);
-            if (!bytes_res) return std::unexpected(Error<S, C, G, St>{bytes_res.error()});
+            if (!bytes_res) return std::unexpected(Error{bytes_res.error()});
 
             auto instr_res = Instruction::from_bytes(*bytes_res);
-            if (!instr_res) return std::unexpected(Error<S, C, G, St>{instr_res.error()});
+            if (!instr_res) return std::unexpected(Error{instr_res.error()});
             auto instr = *instr_res;
 
-            using Res = std::expected<void, typename MemoryManager<S, C, G, St>::Error>;
+            using Res = std::expected<void, MemoryManager::Error>;
             auto result = std::visit(overloads {
                 [&](Instruction::Incr& i)    -> Res { incr(i.r); return {}; },
                 [&](Instruction::Addi& i)    -> Res { addi(i.r, i.i); return {}; },
@@ -350,7 +348,7 @@ public:
                 [&](Instruction::SetPriorityI& i) -> Res { set_priority_imm(i.i, m); return {}; },
             }, instr);
 
-            if (!result) return std::unexpected(Error<S, C, G, St>{result.error()});
+            if (!result) return std::unexpected(Error{result.error()});
 
             clock.v += 1;
             if (advance_ip(instr)) ip.v += 9;

@@ -8,10 +8,9 @@
 #include <regex>
 #include <iostream>
 
-template <std::size_t S, std::size_t C, std::size_t G, std::size_t St>
 class MidOS {
     CPU cpu;
-    MemoryManager<S, C, G, St> memory;
+    MemoryManager memory;
     std::istream& input;
 
 public:
@@ -63,4 +62,4 @@ public:
     }
 };
 
-using DefaultMidOS = MidOS<65536, 4096, 4096, 8192>;
+using DefaultMidOS = MidOS;

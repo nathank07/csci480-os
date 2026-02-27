@@ -15,5 +15,5 @@ int main(int argc, char* argv[]) {
     }
 
     os.run();
-    // os.dump_memory();
+    os.dump_memory();
 }

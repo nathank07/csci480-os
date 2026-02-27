@@ -10,7 +10,7 @@ fn main() {
     let input = Box::new(KeyboardInput::new());
     let mut os = MidOS::new(128, 32, 32, 64, input);
 
-    match os.load_file_into_memory("read.midasm") {
+    match os.load_file_into_memory("../sample12.midasm") {
         Ok(()) => {}
         Err(e) => {
             eprintln!("Failed to load the input file into memory: {}", e);
