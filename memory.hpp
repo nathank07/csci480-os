@@ -15,10 +15,10 @@ class MemoryManager {
         uint32_t limit;
     };
 
+    std::vector<uint8_t>& memory;
     uint32_t size;
     uint16_t page_size = 256;
     std::vector<uint32_t> pages;
-    std::vector<uint8_t> memory;
 
     MemoryArea code;
     MemoryArea global;
@@ -27,17 +27,16 @@ class MemoryManager {
 
 public:
 
-    MemoryManager(uint32_t size = 65536, uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
-        : size(size)
-        , memory(size, 0)
+    MemoryManager(std::vector<uint8_t>& memory, const std::vector<uint32_t>& pages, uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
+        : memory(memory)
+        , pages(pages)
+        , size(memory.size())
         , code{ 0, code_limit }
         , global{ code_limit, code_limit + global_limit }
-        , heap{ code_limit + global_limit, size - stack_limit }
-        , stack{ size, size - stack_limit }
+        , heap{ code_limit + global_limit, static_cast<uint32_t>(memory.size()) - stack_limit }
+        , stack{ static_cast<uint32_t>(memory.size()), static_cast<uint32_t>(memory.size()) - stack_limit }
     {
-        for (uint32_t i = 0; i < size; i += page_size) {
-            pages.push_back(i);
-        }
+        
     }
 
     enum class Error {
@@ -139,4 +138,3 @@ public:
         return os;
     }
 };
-

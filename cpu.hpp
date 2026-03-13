@@ -102,6 +102,18 @@ private:
         return Instruction::AbsoluteAddress{ip.v + address.v};
     }
 
+    bool is_io(const Instruction::ISumT& sum_type) {
+        return std::visit(overloads {
+            [&](Instruction::Input& i)        { return true; },
+            [&](Instruction::Inputc& i)       { return true; },
+            [&](Instruction::Printr& i)       { return true; },
+            [&](Instruction::Printm& i)       { return true; },
+            [&](Instruction::Printcm& i)      { return true; },
+            [&](Instruction::Printcr& i)      { return true; },
+            [&](auto&&)                       { return false; },
+        }, sum_type);
+    }
+
     bool advance_ip(const Instruction::ISumT& sum_type) {
         return std::visit(overloads {
             [&](Instruction::Jmp& i)          { return false; },
@@ -271,12 +283,19 @@ public:
 
     using Error = std::variant<Instruction::Error, MemoryManager::Error>;
 
-    inline std::expected<void, Error> execute(MemoryManager& m, std::istream& input) {
+    enum class ContextSwitch {
+        QuantumExpired,
+        SleepSwitch,
+        IOSwitch,
+        ProcessTerminated
+    };
+
+    inline std::expected<ContextSwitch, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input) {
 
         for(;;) {
 
             if (std::holds_alternative<Sleep::Indefinite>(sleep_state)) {
-                return {};
+                return ContextSwitch::SleepSwitch;
             }
 
             const auto sleeping = overloads {
@@ -295,7 +314,7 @@ public:
             };
 
             if (std::visit(sleeping, sleep_state)) {
-                continue;
+                return ContextSwitch::SleepSwitch;
             }
 
             auto bytes_res = m.read_instr(ip.v);
@@ -353,11 +372,17 @@ public:
             clock.v += 1;
             if (advance_ip(instr)) ip.v += 9;
 
-            if (std::holds_alternative<Instruction::Exit>(instr)) {
-                return {};
+            if (is_io(instr)) {
+                return ContextSwitch::IOSwitch;
             }
 
+            if (std::holds_alternative<Instruction::Exit>(instr)) {
+                return ContextSwitch::ProcessTerminated;
+            }
+        
         }
+
+        return ContextSwitch::QuantumExpired;
     }
 };
 
