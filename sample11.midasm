@@ -1,0 +1,13 @@
+;Sample 11: Factorial (More Complex)
+;assembly; Calculate 5! = 120
+movi r1, #5         ; n = 5
+movi r2, #1         ; result = 1
+; loop:
+cmpi r1, #1         ; compare n with 1
+jlti #16             ; if n < 1, exit loop (skip 16 bytes/4 instructions)
+addr r2, r2         ; multiply by adding (simplified)
+incr r2             ; adjust
+incr r1             ; decrement (going negative way)
+jmpi #-16           ; jump back to loop
+printr r2           ; print result
+exit

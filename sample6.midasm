@@ -1,0 +1,11 @@
+;Sample 6: Simple Conditional Jump
+;assembly; Compare and jump
+movi r1, #10        ; r1 = 10
+cmpi r1, #5         ; compare r1 with 5
+jgt #12             ; if r1 > 5, jump 12 bytes (3 instructions)
+printr r1           ; skipped
+printr r1           ; skipped
+printr r1           ; skipped
+movi r2, #99        ; this executes (r2 = 99)
+printr r2           ; print 99
+exit

@@ -1,3 +1,5 @@
+;Sample 12: Memory-to-Memory Copy
+;assembly; Copy value from one memory location to another
 movi r1, #2000      ; source address
 movi r2, #3000      ; destination address
 movi r3, #55        ; value
