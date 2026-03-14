@@ -181,7 +181,7 @@ public:
     }
 
     void run(std::istream& input = std::cin) {
-        for (auto i = 0; i < 32; i++) {
+        for (auto i = 31; i >= 0; i--) {
             // functions that modify the priority map and 
             // therefore can't be run while iterating
             std::stack<std::function<void()>> postpone_func;
