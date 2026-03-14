@@ -14,11 +14,9 @@ public:
 
     using Register = Instruction::Register;
 
-    CPU(uint32_t pid) : clock{0}, sleep_state{Sleep::Disabled{}},
+    CPU(uint32_t pid) : ticks{0}, sleep_state{Sleep::Disabled{}},
             registers{}, ip{0}, pid{pid}, sp{0}, mem_start{0},
             sign_flag{true}, zero_flag{false} {}
-
-private:
 
     struct Sleep {
         struct Cycles { uint32_t v; };
@@ -27,6 +25,52 @@ private:
 
         using State = std::variant<Cycles, Indefinite, Disabled>;
     };
+
+    std::optional<uint32_t> incr_sleep(uint32_t cycles) {
+        std::optional<uint32_t> cycles_left;
+
+        // edgecase: incr_sleep(0)
+        const auto query_sleep = overloads {
+            [&](Sleep::Disabled&)   { cycles_left = 0; },
+            [&](Sleep::Indefinite&) { cycles_left = {}; },
+            [&](Sleep::Cycles& v)   { cycles_left = v.v; }
+        };
+        std::visit(query_sleep, sleep_state);
+
+        // implementing some sort of wrapping sub would be better here...
+        // but I am lazy so I'll use a for loop
+        for (uint32_t i = 0; i < cycles; i++) {
+
+            const auto is_sleeping = overloads {
+                [&](Sleep::Disabled&)   { cycles_left = 0; },
+                [&](Sleep::Indefinite&) { cycles_left = {}; },
+                [&](Sleep::Cycles& v) {
+                    if (v.v == 0) {
+                        sleep_state = Sleep::Disabled{};
+                        cycles_left = 0;
+                    } else {
+                        sleep_state = Sleep::Cycles{v.v - 1};
+                        cycles_left = v.v - 1;
+                    }
+                }
+            };
+
+            std::visit(is_sleeping, sleep_state);
+
+        }
+
+        return cycles_left;
+    }
+
+    uint32_t get_pid() const {
+        return pid.v;
+    }
+
+    uint32_t get_ticks() const {
+        return ticks.v;
+    }
+
+private:
 
     struct Flag {
         struct Positive {};
@@ -65,9 +109,12 @@ private:
     struct StackPointer       { uint32_t v; };
     struct ProcessId          { uint32_t v; };
     struct MemoryStart        { uint32_t v; };
-    struct ClockTicks         { uint32_t v; };
     
-    ClockTicks clock;
+    // All non sleep instructions. Using this as the reference is necessary
+    // in the event that the CPU sleeps mid-quantum - otherwise the kernel 
+    // would overreport clock cycles.
+    struct Ticks    { uint32_t v; };
+    Ticks ticks;
     Sleep::State sleep_state = Sleep::Disabled{};
     
     std::array<uint32_t, 10> registers; // r1-10
@@ -295,35 +342,14 @@ public:
         const std::optional<uint8_t> new_priority;
     };
 
-    uint32_t get_pid() const {
-        return pid.v;
-    }
-
     inline std::expected<CpuExecution, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input) {
 
         std::optional<uint8_t> new_priority = {};
 
-        for(;;) {
+        for(auto i = 0; i < quantum; i++) {
 
-            if (std::holds_alternative<Sleep::Indefinite>(sleep_state)) {
-                return CpuExecution{ContextSwitch::SleepSwitch, new_priority};
-            }
-
-            const auto sleeping = overloads {
-                [&](Sleep::Disabled&) { return false; },
-                [&](Sleep::Indefinite) { return false; }, // handled by top if statement
-                [&](Sleep::Cycles& v) {
-                    if (v.v == 0) {
-                        sleep_state = Sleep::Disabled{};
-                        return false;
-                    } else {
-                        sleep_state = Sleep::Cycles{v.v - 1};
-                    }
-                    return true;
-                }
-            };
-
-            if (std::visit(sleeping, sleep_state)) {
+            auto sleep_cycles = incr_sleep(0);
+            if (!sleep_cycles || *sleep_cycles != 0) {
                 return CpuExecution{ContextSwitch::SleepSwitch, new_priority};
             }
 
@@ -377,7 +403,7 @@ public:
                 [&](Instruction::SetPriorityI& i) -> Res { new_priority = set_priority_imm(i.i); return {}; },
             }, instr);
 
-            clock.v += 1;
+            ticks.v += 1;
 
             if (!result) return std::unexpected(Error{result.error()});
 

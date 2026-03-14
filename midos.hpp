@@ -15,47 +15,57 @@
 #include <iostream>
 #include <ranges>
 #include <variant>
+#include <stack>
 
 class MidOS {
 
     struct Processes {
         std::array<std::vector<PCB>, 32> priority_map;
-        // this can be derived from priority_map + sleeping_pids, 
-        // but it makes searching more convenient and efficient
         std::set<uint32_t> pids_in_use;
-        std::set<PCB> sleeping_pids;
 
-        void kill_process(uint32_t pid) {
-
+        void kill_process(uint32_t pid, std::vector<bool>& pages_in_use) {
             for (auto& vec : priority_map) {
-                
                 auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
                     return p.cpu.get_pid() == pid;
                 });
 
                 if (it != vec.end()) {
+                    for (auto addr : it->mmu.pages_used()) {
+                        pages_in_use[addr] = false;
+                    }
                     vec.erase(it);
-                    return;  
+                    pids_in_use.erase(pid);
+                    return;
                 }
             }
+        }
 
-            
-            auto it = std::find_if(sleeping_pids.begin(), sleeping_pids.end(), [pid](const PCB& p) {
-                return p.cpu.get_pid() == pid;
-            });
+        void change_priority(const PCB& pcb, uint8_t new_priority) {
+            auto pid = pcb.cpu.get_pid();
 
-            if (it != sleeping_pids.end()) {
-                sleeping_pids.erase(it); 
+            for (auto& vec : priority_map) {
+
+                auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
+                    return p.cpu.get_pid() == pid;
+                });
+
+                if (it != vec.end()) {
+                    auto moved = std::move(*it);
+                    vec.erase(it);
+                    priority_map[new_priority].push_back(std::move(moved));
+                    return;
+                }
             }
-
-            pids_in_use.erase(pid);
         }
 
+        void incr_sleeping_processes(uint32_t ticks) {
+            for (auto& vec : priority_map) {
+                for (auto& process : vec) {
+                    process.cpu.incr_sleep(ticks);
+                }
+            }
+        }
         
-        void add_to_sleeping_pids(PCB pcb) {
-            sleeping_pids.insert(pcb);
-        }
-
         bool add_to_priority_map(MemoryManager&& mmu, uint8_t priority) {
             
             std::optional<uint32_t> lowest_pid = [&]() -> std::optional<uint32_t> {
@@ -74,7 +84,7 @@ class MidOS {
             if (!lowest_pid) return false;
 
             pids_in_use.insert(*lowest_pid);
-            priority_map[15].push_back(PCB(*lowest_pid, std::move(mmu)));
+            priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
             return true;
         }
 
@@ -169,12 +179,25 @@ public:
 
     void run(std::istream& input = std::cin) {
         for (auto i = 0; i < 32; i++) {
+            // functions that modify the priority map and 
+            // therefore can't be run while iterating
+            std::stack<std::function<void()>> postpone_func;
+            
             for (auto& process : processes.priority_map[i]) {
 
-                auto execution = process.cpu.execute(process.mmu, i, input);
+                // Wake check - since Indefinite returns std::nullopt
+                // this is a perfectly good way to check if it's not asleep
+                if (process.cpu.incr_sleep(0) != 0) continue;
+
+                auto quantum = i + 1;
+                auto ticks_begin = process.cpu.get_ticks();
+                auto execution = process.cpu.execute(process.mmu, quantum, input);
+                auto total_ticks = process.cpu.get_ticks() - ticks_begin;
+
+                auto pid = process.cpu.get_pid();
 
                 if (!execution) {
-                    processes.kill_process(process.cpu.get_pid());
+                    postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
                     continue;
                 }
 
@@ -182,24 +205,34 @@ public:
 
                 switch (result) {
                     case CPU::ContextSwitch::ProcessTerminated: {
-                        processes.kill_process(process.cpu.get_pid());
+                        postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
                         continue;
                     }
                     case CPU::ContextSwitch::QuantumExpired: {
                         process.time_quant += 1;
                         break;
                     }
-                    case CPU::ContextSwitch::SleepSwitch: {
-                        processes.add_to_sleeping_pids(process);
-                        break;
-                    }
+                    case CPU::ContextSwitch::SleepSwitch: { break; }
                     case CPU::ContextSwitch::IOSwitch: { break; }
                     default: {
-                        throw std::runtime_error("Unknown context switch while executing CPU.");  
+                        throw std::runtime_error("Unknown context switch while executing CPU.");
                     }
                 }
+
+                if (execution->new_priority) {
+                    auto pcb_copy = process;
+                    auto priority = *(execution->new_priority);
+                    postpone_func.push([this, pcb_copy, priority](){
+                        processes.change_priority(pcb_copy, priority);
+                    });
+                }
                 
-                
+                processes.incr_sleeping_processes(total_ticks);
+            }
+            
+            while (!postpone_func.empty()) {
+                postpone_func.top()();
+                postpone_func.pop();
             }
         }
     }

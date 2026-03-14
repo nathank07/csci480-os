@@ -47,16 +47,21 @@ public:
         StackUnderflow
     };
 
+    std::vector<uint32_t> pages_used() {
+        std::vector<uint32_t> result = pages;
+        std::transform(result.begin(), result.end(), result.begin(), [&](auto& p) { return p / page_size; });
+        return result;
+    }
 
     std::expected<const uint8_t, Error> read_raw_byte(uint32_t addr) const {
-        if (addr > size) return std::unexpected(Error::OutOfBounds);
+        if (addr >= size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
         uint32_t offset = addr & 0xFF;
         return memory.get()[pages[page] + offset];
     }
 
     std::expected<void, Error> write_raw_byte(uint32_t addr, const uint8_t byte) {
-        if (addr > size) return std::unexpected(Error::OutOfBounds);
+        if (addr >= size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
         uint32_t offset = addr & 0xFF;
         memory.get()[pages[page] + offset] = byte;
