@@ -17,9 +17,9 @@ class MemoryManager {
     };
 
     std::reference_wrapper<std::vector<uint8_t>> memory;
-    uint32_t size;
     uint16_t page_size = 256;
     std::vector<uint32_t> pages;
+    uint32_t size;
 
     MemoryArea code;
     MemoryArea global;
@@ -31,11 +31,11 @@ public:
     MemoryManager(std::vector<uint8_t>& memory, const std::vector<uint32_t>& pages, uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
         : memory(memory)
         , pages(pages)
-        , size(memory.size())
+        , size(this->pages.size() * page_size)
         , code{ 0, code_limit }
         , global{ code_limit, code_limit + global_limit }
-        , heap{ code_limit + global_limit, static_cast<uint32_t>(memory.size()) - stack_limit }
-        , stack{ static_cast<uint32_t>(memory.size()), static_cast<uint32_t>(memory.size()) - stack_limit }
+        , heap{ code_limit + global_limit, size - stack_limit }
+        , stack{ size, size - stack_limit }
     {
         
     }
@@ -56,6 +56,7 @@ public:
     std::expected<const uint8_t, Error> read_raw_byte(uint32_t addr) const {
         if (addr >= size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
+        if (page >= pages.size()) return std::unexpected(Error::OutOfBounds);
         uint32_t offset = addr & 0xFF;
         return memory.get()[pages[page] + offset];
     }

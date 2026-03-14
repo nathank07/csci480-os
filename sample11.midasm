@@ -1,13 +1,10 @@
-;Sample 11: Factorial (More Complex)
-;assembly; Calculate 5! = 120
-movi r1, #5         ; n = 5
-movi r2, #1         ; result = 1
+;Sample 11: Sum 1 to 5
+;assembly; Calculate 1+2+3+4+5 = 15
+movi r1, #0         ; sum = 0
+movi r2, #5         ; counter = 5
 ; loop:
-cmpi r1, #1         ; compare n with 1
-jlti #16             ; if n < 1, exit loop (skip 16 bytes/4 instructions)
-addr r2, r2         ; multiply by adding (simplified)
-incr r2             ; adjust
-incr r1             ; decrement (going negative way)
-jmpi #-16           ; jump back to loop
-printr r2           ; print result
+addr r1, r2         ; sum += counter
+cmpi r2, #1         ; compare counter with 1 (also decrements r2)
+jgti #-18           ; if counter was > 1, jump back 2 instructions (to addr)
+printr r1           ; print 15 (0xf)
 exit

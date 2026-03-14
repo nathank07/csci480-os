@@ -5,6 +5,7 @@ movi r2, #5         ; limit
 ; loop:
 incr r1             ; increment counter
 printr r1           ; print current value
-cmpr r1, r2         ; compare with limit
-jlti #-12            ; if less than 5, jump back 12 bytes (3 instructions)
+movr r3, r1         ; save counter before compare
+cmpi r3, #5         ; compare copy with 5 (destroys r3, not r1)
+jlti #-36           ; if less than 5, jump back 4 instructions (to incr)
 exit

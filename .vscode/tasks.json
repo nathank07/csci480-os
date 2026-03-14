@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "g++-13",
+      "args": ["-std=c++23", "main.cpp", "instructions.cpp", "-g", "-o", "a.out"],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}

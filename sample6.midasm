@@ -2,7 +2,8 @@
 ;assembly; Compare and jump
 movi r1, #10        ; r1 = 10
 cmpi r1, #5         ; compare r1 with 5
-jgt #12             ; if r1 > 5, jump 12 bytes (3 instructions)
+movi r5, #63    ; absolute address of movi r2, #99 (byte 63)
+jgt r5              ; if r1 > 5, jump to byte 63 (skip 3 instructions)
 printr r1           ; skipped
 printr r1           ; skipped
 printr r1           ; skipped

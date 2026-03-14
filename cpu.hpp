@@ -151,35 +151,35 @@ private:
 
     bool is_io(const Instruction::ISumT& sum_type) {
         return std::visit(overloads {
-            [&](Instruction::Input& i)        { return true; },
-            [&](Instruction::Inputc& i)       { return true; },
-            [&](Instruction::Printr& i)       { return true; },
-            [&](Instruction::Printm& i)       { return true; },
-            [&](Instruction::Printcm& i)      { return true; },
-            [&](Instruction::Printcr& i)      { return true; },
-            [&](auto&&)                       { return false; },
+            [&](const Instruction::Input&)        { return true; },
+            [&](const Instruction::Inputc&)       { return true; },
+            // [&](const Instruction::Printr&)       { return true; },
+            // [&](const Instruction::Printm&)       { return true; },
+            // [&](const Instruction::Printcm&)      { return true; },
+            // [&](const Instruction::Printcr&)      { return true; },
+            [&](const auto&)                      { return false; },
         }, sum_type);
     }
 
     bool advance_ip(const Instruction::ISumT& sum_type) {
         return std::visit(overloads {
-            [&](Instruction::Jmp& i)          { return false; },
-            [&](Instruction::Jmpi& i)         { return false; },
-            [&](Instruction::Jmpa& i)         { return false; },
-            [&](Instruction::Jlt& i)          { return false; },
-            [&](Instruction::Jlti& i)         { return false; },
-            [&](Instruction::Jlta& i)         { return false; },
-            [&](Instruction::Jgt& i)          { return false; },
-            [&](Instruction::Jgti& i)         { return false; },
-            [&](Instruction::Jgta& i)         { return false; },
-            [&](Instruction::Je& i)           { return false; },
-            [&](Instruction::Jei& i)          { return false; },
-            [&](Instruction::Jea& i)          { return false; },
-            [&](Instruction::Call& i)         { return false; },
-            [&](Instruction::Callm& i)        { return false; },
-            [&](Instruction::Ret&)            { return false; },
-            [&](Instruction::Exit&)           { return false; },
-            [&](auto&&)                       { return true; },
+            [&](const Instruction::Jmp&)          { return false; },
+            [&](const Instruction::Jmpi&)         { return false; },
+            [&](const Instruction::Jmpa&)         { return false; },
+            [&](const Instruction::Jlt&)          { return false; },
+            [&](const Instruction::Jlti&)         { return false; },
+            [&](const Instruction::Jlta&)         { return false; },
+            [&](const Instruction::Jgt&)          { return false; },
+            [&](const Instruction::Jgti&)         { return false; },
+            [&](const Instruction::Jgta&)         { return false; },
+            [&](const Instruction::Je&)           { return false; },
+            [&](const Instruction::Jei&)          { return false; },
+            [&](const Instruction::Jea&)          { return false; },
+            [&](const Instruction::Call&)         { return false; },
+            [&](const Instruction::Callm&)        { return false; },
+            [&](const Instruction::Ret&)          { return false; },
+            [&](const Instruction::Exit&)         { return false; },
+            [&](const auto&)                      { return true; },
         }, sum_type);
     }
 
@@ -256,7 +256,10 @@ private:
     void jmpif(Register r, Flag::State if_flag) { jmpifa(AA{read_reg(r)}, if_flag); }
     void jmpifi(RA address, Flag::State if_flag) { jmpifa(get_abs(address), if_flag); }
     void jmpifa(AA address, Flag::State if_flag) {
-        if (if_flag.index() != get_flag().index()) return;
+        if (if_flag.index() != get_flag().index()) {
+            ip.v += 9;
+            return;
+        }
         jmpa(address);
     }
     auto call(Register r, auto& m) {

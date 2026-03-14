@@ -1,7 +1,7 @@
 ;Sample 8: Subroutine Call
 ;assembly; Main program
 movi r1, #42        ; r1 = 42
-movi r2. #12
+movi r2, #27        ; offset from call (byte 18) to subroutine (byte 45)
 call r2            ; call subroutine (skip 12 bytes)
 printr r1           ; print result (84)
 exit

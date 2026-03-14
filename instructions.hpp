@@ -122,11 +122,16 @@ namespace Instruction {
     }
 
     inline std::optional<Immediate> imm(std::string_view str) {
-        if (!str.starts_with('#') && !str.starts_with('$')) return std::nullopt;
+        if (!str.starts_with('#') && !str.starts_with('$') && !str.starts_with('@')) 
+            return std::nullopt;
 
         return parse_num<uint32_t>(str.substr(1))
             .transform([](auto&& i) {
                 return Immediate { i };
+            })
+            .or_else([&]() -> std::optional<Immediate> {
+                if (!str.starts_with('@') || str.length() == 1) return std::nullopt;
+                return Immediate{ static_cast<uint32_t>(str.substr(1)[0]) };
             });
     }
 
