@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 #include <ranges>
+#include <functional>
 
 class MemoryManager {
 
@@ -15,7 +16,7 @@ class MemoryManager {
         uint32_t limit;
     };
 
-    std::vector<uint8_t>& memory;
+    std::reference_wrapper<std::vector<uint8_t>> memory;
     uint32_t size;
     uint16_t page_size = 256;
     std::vector<uint32_t> pages;
@@ -51,14 +52,14 @@ public:
         if (addr > size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
         uint32_t offset = addr & 0xFF;
-        return memory[pages[page] + offset];
+        return memory.get()[pages[page] + offset];
     }
 
     std::expected<void, Error> write_raw_byte(uint32_t addr, const uint8_t byte) {
         if (addr > size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
         uint32_t offset = addr & 0xFF;
-        memory[pages[page] + offset] = byte;
+        memory.get()[pages[page] + offset] = byte;
         return {};
     }
 
@@ -128,13 +129,4 @@ public:
             });
     }
 
-    friend std::ostream& operator<<(std::ostream& os, const MemoryManager& mm) {
-        for (uint32_t i = 0; i < 256; ++i) {
-            if (i > 0 && i % 9 == 0)
-                os << '\n';
-            os << std::hex << std::setfill('0') << std::setw(2)
-               << static_cast<int>(mm.memory[i]) << ' ';
-        }
-        return os;
-    }
 };

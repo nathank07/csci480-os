@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <variant>
 #include <iostream>
+#include <optional>
 
 
 class CPU {
@@ -13,8 +14,8 @@ public:
 
     using Register = Instruction::Register;
 
-    CPU() : clock{0}, sleep_state{Sleep::Disabled{}},
-            registers{}, ip{0}, pid{0}, sp{0}, mem_start{0},
+    CPU(uint32_t pid) : clock{0}, sleep_state{Sleep::Disabled{}},
+            registers{}, ip{0}, pid{pid}, sp{0}, mem_start{0},
             sign_flag{true}, zero_flag{false} {}
 
 private:
@@ -59,8 +60,7 @@ private:
         if (sign_flag) return Flag::Negative{};
         return Flag::Positive{};
     }
-
-
+    
     struct InstructionPointer { uint32_t v; };
     struct StackPointer       { uint32_t v; };
     struct ProcessId          { uint32_t v; };
@@ -72,7 +72,7 @@ private:
     
     std::array<uint32_t, 10> registers; // r1-10
     InstructionPointer ip; // r11
-    ProcessId pid;         // r12
+    ProcessId pid;         // r12 - made public
     StackPointer sp;       // r13
     MemoryStart mem_start; // r14
 
@@ -82,7 +82,7 @@ private:
     uint32_t& mut_reg(Register r) {
         if (r <= Register::R10) { return registers[r - 1]; }
         if (r == Register::R11) { return ip.v; };
-        if (r == Register::R12) { return pid.v; };
+        // if (r == Register::R12) { return pid.v; }; should not be mutable
         if (r == Register::R13) { return sp.v; };
         if (r == Register::R14) { return mem_start.v; };
     }
@@ -276,8 +276,8 @@ private:
         mut_reg(r) = static_cast<uint32_t>(static_cast<uint8_t>(c));
     }
 
-    void set_priority(Register r, auto& m) { }
-    void set_priority_imm(Imm i, auto& m) { }
+    uint8_t set_priority(Register r) { return read_reg(r); }
+    uint8_t set_priority_imm(Imm i) { return i.v; }
 
 public:
 
@@ -290,12 +290,23 @@ public:
         ProcessTerminated
     };
 
-    inline std::expected<ContextSwitch, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input) {
+    struct CpuExecution { 
+        const ContextSwitch result;
+        const std::optional<uint8_t> new_priority;
+    };
+
+    uint32_t get_pid() const {
+        return pid.v;
+    }
+
+    inline std::expected<CpuExecution, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input) {
+
+        std::optional<uint8_t> new_priority = {};
 
         for(;;) {
 
             if (std::holds_alternative<Sleep::Indefinite>(sleep_state)) {
-                return ContextSwitch::SleepSwitch;
+                return CpuExecution{ContextSwitch::SleepSwitch, new_priority};
             }
 
             const auto sleeping = overloads {
@@ -307,14 +318,13 @@ public:
                         return false;
                     } else {
                         sleep_state = Sleep::Cycles{v.v - 1};
-                        clock.v += 1;
                     }
                     return true;
                 }
             };
 
             if (std::visit(sleeping, sleep_state)) {
-                return ContextSwitch::SleepSwitch;
+                return CpuExecution{ContextSwitch::SleepSwitch, new_priority};
             }
 
             auto bytes_res = m.read_instr(ip.v);
@@ -363,26 +373,27 @@ public:
                 [&](Instruction::Callm& i)   -> Res { return callm(i.r, m); },
                 [&](Instruction::Ret&)       -> Res { return ret(m); },
                 [&](Instruction::Exit&)      -> Res { return {}; },
-                [&](Instruction::SetPriority& i)  -> Res { set_priority(i.r, m); return {}; },
-                [&](Instruction::SetPriorityI& i) -> Res { set_priority_imm(i.i, m); return {}; },
+                [&](Instruction::SetPriority& i)  -> Res { new_priority = set_priority(i.r); return {}; },
+                [&](Instruction::SetPriorityI& i) -> Res { new_priority = set_priority_imm(i.i); return {}; },
             }, instr);
+
+            clock.v += 1;
 
             if (!result) return std::unexpected(Error{result.error()});
 
-            clock.v += 1;
             if (advance_ip(instr)) ip.v += 9;
 
             if (is_io(instr)) {
-                return ContextSwitch::IOSwitch;
+                return CpuExecution{ContextSwitch::IOSwitch, new_priority};
             }
 
             if (std::holds_alternative<Instruction::Exit>(instr)) {
-                return ContextSwitch::ProcessTerminated;
+                return CpuExecution{ContextSwitch::ProcessTerminated, new_priority};
             }
         
         }
 
-        return ContextSwitch::QuantumExpired;
+        return CpuExecution{ContextSwitch::QuantumExpired, new_priority};
     }
 };
 

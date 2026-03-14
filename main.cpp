@@ -7,7 +7,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    DefaultMidOS os(std::cin);
+    DefaultMidOS os;
 
     if (!os.load_file_into_memory(argv[1])) {
         std::cerr << "Failed to load the input file into memory" << std::endl;
@@ -15,5 +15,5 @@ int main(int argc, char* argv[]) {
     }
 
     os.run();
-    os.dump_memory();
+    os.dump_memory(std::cout);
 }
