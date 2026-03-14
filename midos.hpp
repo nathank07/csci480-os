@@ -24,6 +24,9 @@ class MidOS {
         std::set<uint32_t> pids_in_use;
 
         void kill_process(uint32_t pid, std::vector<bool>& pages_in_use) {
+
+            std::cout << "Killing pid: " << pid << "\n";
+
             for (auto& vec : priority_map) {
                 auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
                     return p.cpu.get_pid() == pid;
@@ -82,6 +85,8 @@ class MidOS {
             }();
 
             if (!lowest_pid) return false;
+
+            std::cout << "Added pid: " << *lowest_pid << "\n";
 
             pids_in_use.insert(*lowest_pid);
             priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
@@ -166,7 +171,7 @@ public:
             }
         }
 
-        processes.add_to_priority_map(std::move(mmu), 15);
+        processes.add_to_priority_map(std::move(mmu), 2);
 
         return true;
     }
@@ -192,14 +197,18 @@ public:
                 // this is a perfectly good way to check if it's not asleep
                 if (process.cpu.incr_sleep(0) != 0) continue;
 
+                auto pid = process.cpu.get_pid();
+                std::cout << "Processing PID: " << pid << " <";
+
                 auto quantum = i + 1;
                 auto ticks_begin = process.cpu.get_ticks();
                 auto execution = process.cpu.execute(process.mmu, quantum, input);
                 auto total_ticks = process.cpu.get_ticks() - ticks_begin;
 
-                auto pid = process.cpu.get_pid();
+                std::cout << ">\n";
 
                 if (!execution) {
+                    std::cout << "PID failed: " << execution.error();
                     postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
                     continue;
                 }

@@ -17,6 +17,13 @@ namespace Instruction {
         InvalidOpcode
     };
 
+    inline std::ostream& operator<<(std::ostream& os, Error e) {
+        switch (e) {
+            case Error::InvalidOpcode: return os << "InvalidOpcode";
+        }
+        return os << "Unknown Instruction::Error";
+    }
+
     struct AbsoluteAddress {
         const uint32_t v;
     };

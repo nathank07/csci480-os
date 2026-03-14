@@ -29,11 +29,10 @@ int main(int argc, char* argv[]) {
             std::cerr << "Failed to load the input file into memory" << std::endl;
             return 1;
         }
-        for (int i = 0; i < 100; i++)
-            os.run();
-        std::cout << "\n" << program << "just loaded and os ran^\n";
         // os.dump_memory(std::cout);
     }
 
+    for (int i = 0; i < 100; i++) 
+        os.run();
     
 }

@@ -47,6 +47,16 @@ public:
         StackUnderflow
     };
 
+    friend std::ostream& operator<<(std::ostream& os, Error e) {
+        switch (e) {
+            case Error::OutOfBounds:        return os << "OutOfBounds";
+            case Error::NoInstructionFound:  return os << "NoInstructionFound";
+            case Error::StackOverflow:       return os << "StackOverflow";
+            case Error::StackUnderflow:      return os << "StackUnderflow";
+        }
+        return os << "Unknown MemoryManager::Error";
+    }
+
     std::vector<uint32_t> pages_used() {
         std::vector<uint32_t> result = pages;
         std::transform(result.begin(), result.end(), result.begin(), [&](auto& p) { return p / page_size; });
