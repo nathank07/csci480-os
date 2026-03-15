@@ -1,9 +1,0 @@
-[package]
-name = "mid-os"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-regex = "1"
-num-derive = "0.4.2"
-num-traits = "0.2.19"

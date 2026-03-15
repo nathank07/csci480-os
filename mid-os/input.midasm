@@ -1,4 +1,0 @@
-movi r1, $a ; test 
-incr r1     ; comment
-printcr r1   ;
-exit

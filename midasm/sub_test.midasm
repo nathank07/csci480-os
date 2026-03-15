@@ -48,3 +48,4 @@ jlti #-27 ; if less, jump -27 bytes
 ; ==== END SUBTRACTION ====
 pushr r1 ; push r1
 printr r1
+exit

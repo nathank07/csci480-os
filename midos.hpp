@@ -19,11 +19,29 @@
 
 class MidOS {
 
+    struct PageTable {
+        std::vector<int64_t> owner; // -1 = free, otherwise PID
+
+        PageTable(std::size_t num_pages)
+            : owner(num_pages, -1) {}
+
+        std::size_t size() const { return owner.size(); }
+        bool is_free(std::size_t i) const { return owner[i] == -1; }
+
+        void allocate(std::size_t i, uint32_t pid) {
+            owner[i] = static_cast<int64_t>(pid);
+        }
+
+        void free(std::size_t i) {
+            owner[i] = -1;
+        }
+    };
+
     struct Processes {
         std::array<std::vector<PCB>, 32> priority_map;
         std::set<uint32_t> pids_in_use;
 
-        void kill_process(uint32_t pid, std::vector<bool>& pages_in_use) {
+        void kill_process(uint32_t pid, PageTable& page_table) {
 
             std::cout << "Killing pid: " << pid << "\n";
 
@@ -34,7 +52,7 @@ class MidOS {
 
                 if (it != vec.end()) {
                     for (auto addr : it->mmu.pages_used()) {
-                        pages_in_use[addr] = false;
+                        page_table.free(addr);
                     }
                     vec.erase(it);
                     pids_in_use.erase(pid);
@@ -69,8 +87,8 @@ class MidOS {
             }
         }
         
-        bool add_to_priority_map(MemoryManager&& mmu, uint8_t priority) {
-            
+        std::optional<uint32_t> add_to_priority_map(MemoryManager&& mmu, uint8_t priority) {
+
             std::optional<uint32_t> lowest_pid = [&]() -> std::optional<uint32_t> {
                 if (pids_in_use.empty())
                     return 0;
@@ -84,26 +102,31 @@ class MidOS {
                 return {};
             }();
 
-            if (!lowest_pid) return false;
+            if (!lowest_pid) return {};
 
             std::cout << "Added pid: " << *lowest_pid << "\n";
 
             pids_in_use.insert(*lowest_pid);
             priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
-            return true;
+            return *lowest_pid;
         }
 
     };
 
     std::vector<uint8_t> memory;
-    std::vector<bool> pages_in_use;
+    PageTable pages;
     Processes processes;
+    uint8_t current_step_priority = 31;
+    std::size_t current_step_process = 0;
+    std::stack<std::function<void()>> priority_postpone_func;
 
 public:
 
     MidOS(uint32_t mem_size = 65536)
         : memory(mem_size, 0)
-        , pages_in_use(mem_size / 256, false) {}
+        , pages(mem_size / 256) {}
+
+    std::size_t get_process_count() const { return processes.pids_in_use.size(); }
 
     bool load_file_into_memory(const std::string& file_path) {
         std::ifstream file(file_path);
@@ -141,27 +164,23 @@ public:
         uint32_t heap_pages = 4;
         uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
 
-        auto free_indices = std::views::iota(0u, (uint32_t)pages_in_use.size())
-            | std::views::filter([&](uint32_t i) { return !pages_in_use[i]; })
+        auto free_indices = std::views::iota(0u, (uint32_t)pages.size())
+            | std::views::filter([&](uint32_t i) { return pages.is_free(i); })
             | std::views::take(pages_required)
             | std::views::transform([](uint32_t i) { return i * 256; });
 
-        std::vector<uint32_t> pages;
-        std::ranges::copy(free_indices, std::back_inserter(pages));
+        std::vector<uint32_t> page_addrs;
+        std::ranges::copy(free_indices, std::back_inserter(page_addrs));
 
-        if (pages.size() < pages_required) {
+        if (page_addrs.size() < pages_required) {
             std::cerr << "Out of memory loading " << file_path << std::endl;
             return false;
-        }
-
-        for (auto addr : free_indices) {
-            pages_in_use[addr / 256] = true;
         }
 
         uint32_t code_limit = code_pages * 256;
         uint32_t global_limit = global_pages * 256;
         uint32_t stack_limit = stack_pages * 256;
-        MemoryManager mmu(memory, pages, code_limit, global_limit, stack_limit);
+        MemoryManager mmu(memory, page_addrs, code_limit, global_limit, stack_limit);
 
         for (auto& bytes : instructions) {
             auto result = mmu.write_instr(bytes);
@@ -171,7 +190,12 @@ public:
             }
         }
 
-        processes.add_to_priority_map(std::move(mmu), 15);
+        auto pid = processes.add_to_priority_map(std::move(mmu), 15);
+        if (!pid) return false;
+
+        for (auto addr : page_addrs) {
+            pages.allocate(addr / 256, *pid);
+        }
 
         return true;
     }
@@ -185,69 +209,94 @@ public:
         }
     }
 
-    void run(std::istream& input = std::cin) {
-        for (auto i = 31; i >= 0; i--) {
-            // functions that modify the priority map and 
-            // therefore can't be run while iterating
-            std::stack<std::function<void()>> postpone_func;
-            
-            for (auto& process : processes.priority_map[i]) {
+    void print_pages_in_use() {
+        std::cout << "\n";
+        for (std::size_t i = 0; i < pages.size(); i++) {
+            auto owner = pages.owner[i];
+            std::cout << (owner == -1 ? '.' : static_cast<char>('0' + (owner % 10)));
+            if ((i + 1) % 64 == 0) std::cout << "\n";
+        }
+        std::cout << "\n";
+    }
 
-                // Wake check - since Indefinite returns std::nullopt
-                // this is a perfectly good way to check if it's not asleep
-                if (process.cpu.incr_sleep(0) != 0) continue;
+    bool step_process(std::istream& input = std::cin) {
 
-                auto pid = process.cpu.get_pid();
-                std::cout << "Processing PID: " << pid << " <";
+        while (processes.priority_map[current_step_priority].empty() ||
+            current_step_process >= processes.priority_map[current_step_priority].size()) {
 
-                auto quantum = i + 1;
-                auto ticks_begin = process.cpu.get_ticks();
-                auto execution = process.cpu.execute(process.mmu, quantum, input);
-                auto total_ticks = process.cpu.get_ticks() - ticks_begin;
-
-                std::cout << ">\n";
-
-                if (!execution) {
-                    std::cout << "PID " << pid << " failed: " << execution.error() << "\n";
-                    postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
-                    continue;
-                }
-
-                auto result = execution->result;
-
-                switch (result) {
-                    case CPU::ContextSwitch::ProcessTerminated: {
-                        postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
-                        continue;
-                    }
-                    case CPU::ContextSwitch::QuantumExpired: {
-                        process.time_quant += 1;
-                        break;
-                    }
-                    case CPU::ContextSwitch::SleepSwitch: { break; }
-                    case CPU::ContextSwitch::IOSwitch: { break; }
-                    default: {
-                        throw std::runtime_error("Unknown context switch while executing CPU.");
-                    }
-                }
-
-                if (execution->new_priority) {
-                    auto pcb_copy = process;
-                    auto priority = *(execution->new_priority);
-                    postpone_func.push([this, pcb_copy, priority](){
-                        processes.change_priority(pcb_copy, priority);
-                    });
-                }
-                
-                processes.incr_sleeping_processes(total_ticks);
+            while (!priority_postpone_func.empty()) {
+                priority_postpone_func.top()();
+                priority_postpone_func.pop();
             }
-            
-            while (!postpone_func.empty()) {
-                postpone_func.top()();
-                postpone_func.pop();
+
+            if(processes.pids_in_use.size() == 0) return false;
+
+            current_step_priority = (current_step_priority == 0) ? 31 : current_step_priority - 1;
+            current_step_process = 0;
+        }
+
+        auto& process = processes.priority_map[current_step_priority][current_step_process];
+
+        // Wake check - since Indefinite returns std::nullopt
+        // this is a perfectly good way to check if it's not asleep
+        if (process.cpu.incr_sleep(0) != 0) {
+            current_step_process++;
+            return true;
+        }
+
+        auto pid = process.cpu.get_pid();
+        std::cout << "Processing PID: " << pid << " <";
+
+        auto quantum = current_step_priority + 1;
+        auto ticks_begin = process.cpu.get_ticks();
+        auto execution = process.cpu.execute(process.mmu, quantum, input);
+        auto total_ticks = process.cpu.get_ticks() - ticks_begin;
+        processes.incr_sleeping_processes(total_ticks);
+        current_step_process++;
+
+        std::cout << ">\n";
+
+        if (!execution) {
+            std::cout << "PID " << pid << " failed: " << execution.error() << "\n";
+            priority_postpone_func.push([this, pid](){ processes.kill_process(pid, pages); });
+            return true;
+        }
+
+        auto result = execution->result;
+
+        switch (result) {
+            case CPU::ContextSwitch::ProcessTerminated: {
+                priority_postpone_func.push([this, pid](){ processes.kill_process(pid, pages); });
+                return true;
+            }
+            case CPU::ContextSwitch::QuantumExpired: {
+                process.time_quant += 1;
+                break;
+            }
+            case CPU::ContextSwitch::SleepSwitch: { break; }
+            case CPU::ContextSwitch::IOSwitch: { break; }
+            default: {
+                throw std::runtime_error("Unknown context switch while executing CPU.");
             }
         }
+
+        if (execution->new_priority) {
+            auto pcb_copy = process;
+            auto priority = *(execution->new_priority);
+            priority_postpone_func.push([this, pcb_copy, priority](){
+                processes.change_priority(pcb_copy, priority);
+            });
+        }
+
+        return true;
     }
+
+    void run(std::istream& input = std::cin) {
+        while (step_process(input)) {
+            print_pages_in_use();
+        }
+    }
+
 };
 
 using DefaultMidOS = MidOS;

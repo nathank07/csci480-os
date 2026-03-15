@@ -213,7 +213,6 @@ private:
     }
     // ** moves [r1] <- r2
     auto movrm(Register r1, Register r2, auto& m) {
-        auto v = read_reg(r2);
         return m.write_raw(read_reg(r1), reg_bytes(r2));
     }
     auto movmm(Register r1, Register r2, auto& m) {
@@ -348,7 +347,7 @@ public:
 
         std::optional<uint8_t> new_priority = {};
 
-        for(auto i = 0; i < quantum; i++) {
+        for(uint32_t i = 0; i < quantum; i++) {
 
             auto sleep_cycles = incr_sleep(0);
             if (!sleep_cycles || *sleep_cycles != 0) {
