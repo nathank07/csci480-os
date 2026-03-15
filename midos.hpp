@@ -171,7 +171,7 @@ public:
             }
         }
 
-        processes.add_to_priority_map(std::move(mmu), 2);
+        processes.add_to_priority_map(std::move(mmu), 15);
 
         return true;
     }
@@ -208,7 +208,7 @@ public:
                 std::cout << ">\n";
 
                 if (!execution) {
-                    std::cout << "PID failed: " << execution.error();
+                    std::cout << "PID " << pid << " failed: " << execution.error() << "\n";
                     postpone_func.push([this, pid](){ processes.kill_process(pid, pages_in_use); });
                     continue;
                 }

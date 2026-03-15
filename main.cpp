@@ -10,18 +10,7 @@ int main(int argc, char* argv[]) {
     DefaultMidOS os;
 
     std::vector<std::string> program_filepaths = {
-        "sample1.midasm",
-        "sample2.midasm",
-        "sample3.midasm",
-        "sample4.midasm",
-        "sample5.midasm",
-        "sample6.midasm",
-        "sample7.midasm",
-        "sample8.midasm",
-        "sample9.midasm",
-        "sample10.midasm",
-        "sample11.midasm",
-        "sample12.midasm",
+        "div.midasm"
     };
 
     for (auto& program : program_filepaths) {
@@ -32,7 +21,7 @@ int main(int argc, char* argv[]) {
         // os.dump_memory(std::cout);
     }
 
-    for (int i = 0; i < 100; i++) 
+    for (int i = 0; i < 10000000; i++) 
         os.run();
     
 }

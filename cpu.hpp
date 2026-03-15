@@ -241,14 +241,13 @@ private:
     void jmpa(AA address) { ip.v = address.v; }
     // subs i from r for some reason
     void cmpi(Register r, Imm i) {
-        const auto f = [&](uint32_t v) -> Flag::State {
-            if (v < i.v) { return Flag::Negative{}; }
-            if (v > i.v) { return Flag::Positive{}; }
+        const auto f = [&](int32_t rv, int32_t imm) -> Flag::State {
+            if (rv < imm) { return Flag::Negative{}; }
+            if (rv > imm) { return Flag::Positive{}; }
             return Flag::Zero{};
-        }(read_reg(r));
+        }(static_cast<int32_t>(read_reg(r)), static_cast<int32_t>(i.v));
 
         set_flag(f);
-
         mut_reg(r) -= i.v;
     }
     void cmpr(Register r1, Register r2) { cmpi(r1, Imm{ read_reg(r2) }); }
