@@ -7,7 +7,12 @@ HEADERS = $(wildcard *.hpp)
 $(TARGET): $(SRCS) $(HEADERS)
 	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
 
+get-compiler:
+	git submodule update --init
+	$(MAKE) -C compiler mcc
+	cp compiler/mcc mcc
+
 clean:
 	rm -f $(TARGET)
 
-.PHONY: clean
+.PHONY: clean get-compiler
