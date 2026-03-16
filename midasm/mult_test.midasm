@@ -1,13 +1,6 @@
-movi r1, #50
+movi r1, #1
 pushr r1
-movi r1, #4
-pushr r1
-popr r1
-pushr r10
-cmpr r10, r10
-cmpr r10, r1
-movr r1, r10
-popr r10
+movi r1, #-10
 pushr r1
 popr r2
 popr r1
@@ -21,10 +14,13 @@ cmpr r10, r2
 movr r2, r10
 popr r10
 incr r10
+jmpi #27
 addr r9, r1
 addi r2, #-1
+pushr r2
 cmpi r2, #0
-jgti #-27
+popr r2
+jgti #-45
 cmpi r10, #0
 jei #54
 pushr r10

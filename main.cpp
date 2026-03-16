@@ -1,6 +1,6 @@
 #include "midos.hpp"
 #include <iostream>
-#include <vector>
+#include <queue>
 #include <string>
 
 int main(int argc, char* argv[]) {
@@ -11,21 +11,24 @@ int main(int argc, char* argv[]) {
 
     DefaultMidOS os;
 
-    std::vector<std::string> files(argv + 1, argv + argc);
-    std::size_t next_file = 0;
+    std::queue<std::string> file_queue;
+    for (int i = 1; i < argc; i++) {
+        file_queue.push(argv[i]);
+    }
 
-    // Load first file to start
-    os.load_file_into_memory(files[next_file++]);
-
-    while (next_file < files.size() || os.get_process_count() > 0) {
-        // Run a quantum
-        os.step_process();
-
-        // Stream in next file if available
-        if (next_file < files.size()) {
-            os.load_file_into_memory(files[next_file++]);
+    // Try to load as many queued files as memory allows
+    auto try_load = [&]() {
+        while (!file_queue.empty()) {
+            if (!os.load_file_into_memory(file_queue.front())) break;
+            file_queue.pop();
         }
+    };
 
+    try_load();
+
+    while (os.get_process_count() > 0 || !file_queue.empty()) {
+        os.step_process();
+        try_load();
         os.print_pages_in_use();
     }
 

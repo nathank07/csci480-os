@@ -10,21 +10,65 @@ MCC = os.path.join(PROJECT_DIR, "mcc")
 MAIN = os.path.join(PROJECT_DIR, "main")
 
 test_cases = [
+    # Basic arithmetic
     ("1 + 2", 3),
     ("10 - 3", 7),
     ("5 * 6", 30),
     ("100 / 10", 10),
     ("10 mod 3", 1),
+
+    # Negation
     ("-5 + 10", 5),
     ("2 * -3", -6),
-    ("(1 + 2) * 3", 9),
-    ("100 / 25 + 3", 7),
-    ("10 - 20", -10),
     ("-(-5)", 5),
+    ("10 - 20", -10),
+
+    # Parentheses and precedence
+    ("(1 + 2) * 3", 9),
     ("(2 + 3) * (4 + 1)", 25),
-    ("100 mod 7", 2),
+    ("100 / 25 + 3", 7),
     ("50 / 10 * 2", 10),
     ("1 + 2 + 3 + 4 + 5", 15),
+    ("100 mod 7", 2),
+
+    # Exponents
+    ("2 ^ 3", 8),
+    ("3 ^ 2", 9),
+    ("2 ^ 10", 1024),
+    ("5 ^ 0", 1),
+    ("1 ^ 100", 1),
+    ("(-2) ^ 3", -8),
+    ("(-2) ^ 4", 16),
+    ("2 ^ 3 + 1", 9),
+    ("(2 + 1) ^ 3", 27),
+    ("3 ^ 2 * 2", 18),
+
+    # Zero edge cases
+    ("0 + 0", 0),
+    ("0 - 0", 0),
+    ("0 * 5", 0),
+    ("5 * 0", 0),
+    ("0 * 0", 0),
+    ("0 / 1", 0),
+    ("0 / 5", 0),
+    ("0 mod 3", 0),
+    ("0 ^ 5", 0),
+
+    # Identity edge cases
+    ("1 * 1", 1),
+    ("1 * 100", 100),
+    ("-1 * -1", 1),
+    ("100 / 1", 100),
+    ("100 / 100", 1),
+    ("7 mod 1", 0),
+    ("7 mod 7", 0),
+
+    # Negative division and mod
+    ("-10 / 3", -3),
+    ("10 / -3", -3),
+    ("-10 / -3", 3),
+    ("-10 mod 3", -1),
+    ("10 mod -3", 1),
 ]
 
 def to_hex_output(value):
@@ -57,6 +101,8 @@ def compile_expr(expr, output_path):
     return True, ""
 
 def main():
+    verbose = "-v" in sys.argv
+
     # Build the VM
     print("Building VM...")
     result = subprocess.run(["make", "-C", PROJECT_DIR], capture_output=True, text=True)
@@ -118,9 +164,13 @@ def main():
                 failed += 1
 
         print(f"\n{passed}/{passed + failed} tests passed")
-        if failed > 0:
+        if verbose:
             print("\nVM output:")
             print(output)
+        if failed > 0:
+            if not verbose:
+                print("\nVM output:")
+                print(output)
             sys.exit(1)
 
 if __name__ == "__main__":
