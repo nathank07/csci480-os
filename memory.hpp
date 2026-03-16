@@ -74,6 +74,7 @@ public:
     std::expected<void, Error> write_raw_byte(uint32_t addr, const uint8_t byte) {
         if (addr >= size) return std::unexpected(Error::OutOfBounds);
         uint32_t page = addr >> 8;
+        if (page >= pages.size()) return std::unexpected(Error::OutOfBounds);
         uint32_t offset = addr & 0xFF;
         memory.get()[pages[page] + offset] = byte;
         return {};
