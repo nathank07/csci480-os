@@ -1,0 +1,16 @@
+movi r1, #10
+pushr r1
+movi r1, #20
+pushr r1
+popr r2
+popr r1
+addr r1, r2
+pushr r1
+movi r1, #30
+pushr r1
+popr r2
+popr r1
+addr r1, r2
+pushr r1
+printr r1
+exit

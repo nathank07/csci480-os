@@ -43,7 +43,7 @@ class MidOS {
 
         void kill_process(uint32_t pid, PageTable& page_table) {
 
-            std::cout << "Killing pid: " << pid << "\n";
+            std::cout << std::dec << "Killing pid: " << pid << "\n";
 
             for (auto& vec : priority_map) {
                 auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
@@ -104,7 +104,7 @@ class MidOS {
 
             if (!lowest_pid) return {};
 
-            std::cout << "Added pid: " << *lowest_pid << "\n";
+            std::cout << std::dec << "Added pid: " << *lowest_pid << "\n";
 
             pids_in_use.insert(*lowest_pid);
             priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
@@ -210,10 +210,16 @@ public:
     }
 
     void print_pages_in_use() {
-        std::cout << "\n";
+        std::cout << std::dec << "\n";
         for (std::size_t i = 0; i < pages.size(); i++) {
             auto owner = pages.owner[i];
-            std::cout << (owner == -1 ? '.' : static_cast<char>('0' + (owner % 10)));
+            if (owner == -1) {
+                std::cout << '.';
+            } else {
+                // 0-9 -> '0'-'9', 10-35 -> 'a'-'z'
+                int digit = owner % 36;
+                std::cout << static_cast<char>(digit < 10 ? '0' + digit : 'a' + digit - 10);
+            }
             if ((i + 1) % 64 == 0) std::cout << "\n";
         }
         std::cout << "\n";
@@ -245,7 +251,7 @@ public:
         }
 
         auto pid = process.cpu.get_pid();
-        std::cout << "Processing PID: " << pid << " <";
+        std::cout << std::dec << "Processing PID: " << pid << " <";
 
         auto quantum = current_step_priority + 1;
         auto ticks_begin = process.cpu.get_ticks();
@@ -257,7 +263,7 @@ public:
         std::cout << ">\n";
 
         if (!execution) {
-            std::cout << "PID " << pid << " failed: " << execution.error() << "\n";
+            std::cout << std::dec << "PID " << pid << " failed: " << execution.error() << "\n";
             priority_postpone_func.push([this, pid](){ processes.kill_process(pid, pages); });
             return true;
         }

@@ -1,54 +1,39 @@
-; ---- PUSHING VALUE ONTO STACK BY ALLOCATING INTO REGISTER AND PUSHING ---- 
-movi r1, #3 ; r1 <- 3
-pushr r1 ; push r1
-; ---- Negation via subtracting from register ----
-popr r1 ; pop -> r1
-pushi #0 ; push 0
-pushr r1 ; push r1
-; ---- SUBTRACTION: r1 - r2 via loop ----
-popr r2 ; pop -> r2
-popr r1 ; pop -> r1
-cmpr r1, r2 ; compare r1 with r2
-pushr r1 ; push r1
-; ---- PUSHING VALUE ONTO STACK BY ALLOCATING INTO REGISTER AND PUSHING ---- 
-movi r1, #2 ; r1 <- 2
-pushr r1 ; push r1
-movi r4, #0 ; r4 <- 0
-popr r3 ; pop -> r3
-popr r2 ; pop -> r2
-cmpr r2, r4 ; compare r2 with r4
-jgti #99 ; if greater, jump 99 bytes
-pushr r2 ; push r2
-; ---- Negation via subtracting from register ----
-popr r1 ; pop -> r1
-pushi #0 ; push 0
-pushr r1 ; push r1
-; ---- SUBTRACTION: r1 - r2 via loop ----
-popr r2 ; pop -> r2
-popr r1 ; pop -> r1
-cmpr r1, r2 ; compare r1 with r2
-pushr r1 ; push r1
-popr r2 ; pop -> r2
-incr r4 ; r4++
-movi r1, #0 ; r1 <- 0
-addr r1, r3 ; r1 <- r1 + r3
-addi r2, #-1 ; r2 <- r2 + -1
-cmpi r2, #0 ; compare r2 with 0
-jgti #-27 ; if greater, jump -27 bytes
-cmpi r4, #0 ; compare r4 with 0
-jei #90 ; if equal, jump 90 bytes
-pushr r1 ; push r1
-; ---- Negation via subtracting from register ----
-popr r1 ; pop -> r1
-pushi #0 ; push 0
-pushr r1 ; push r1
-; ---- SUBTRACTION: r1 - r2 via loop ----
-popr r2 ; pop -> r2
-popr r1 ; pop -> r1
-cmpr r1, r2 ; compare r1 with r2
-pushr r1 ; push r1
-popr r1 ; pop -> r1
-pushr r1 ; push r1
+movi r1, #50
+pushr r1
+movi r1, #4
+pushr r1
+popr r1
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+pushr r1
+popr r2
+popr r1
+movi r9, #0
+movi r10, #0
+cmpr r2, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r10
+addr r9, r1
+addi r2, #-1
+cmpi r2, #0
+jgti #-27
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r1, r9
+pushr r1
 
 printr r1
 exit
