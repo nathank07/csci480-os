@@ -221,7 +221,7 @@ private:
                 return m.write_raw(read_reg(r1), bytes);
             });
     }
-    void printr(Register r) { std::cout << std::hex << read_reg(r); }
+    void printr(Register r) { std::cout << std::dec << static_cast<int32_t>(read_reg(r)); }
     auto printm(Register r, auto& m) {
         return m.read_raw(read_reg(r), 1)
             .transform([&](auto&& bytes) {
