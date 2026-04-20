@@ -120,30 +120,29 @@ public:
         return bytes;
     }
 
-    std::expected<void, Error> push_stack(uint32_t v) {
-        stack.ptr -= 4;
-
-        if (stack.ptr <= heap.ptr || stack.ptr < stack.limit) {
-            stack.ptr += 4;
+    std::expected<void, Error> push_stack(uint32_t addr, uint32_t v) {
+        if (addr < stack.limit || addr + 4 > size)
             return std::unexpected(Error::StackOverflow);
-        }
 
-        return write_raw(stack.ptr, 
+        return write_raw(addr,
             std::span<const uint8_t>
             (reinterpret_cast<const uint8_t*>(&v), 4));
     }
 
-    std::expected<uint32_t, Error> pop_stack() {
-        if (stack.ptr >= size) 
+    std::expected<uint32_t, Error> pop_stack(uint32_t addr) {
+        if (addr >= size)
             return std::unexpected(Error::StackUnderflow);
-        
-        return read_raw(stack.ptr, 4)
-            .transform([&](auto&& bytes){
+
+        return read_raw(addr, 4)
+            .transform([](auto&& bytes){
                 uint32_t v;
                 std::memcpy(&v, bytes.data(), 4);
-                stack.ptr += 4;
                 return v;
             });
+    }
+
+    uint32_t sp_pos() {
+        return size;
     }
 
 };

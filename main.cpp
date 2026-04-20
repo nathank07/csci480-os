@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
         close(mkstemp(bin_tmp));
 
         // change memory size here to see page allocation
-        os = MidOS(1 << 13);
+        os = MidOS(1 << 31);
 
         for (;;) {
             std::cout << "> " << std::flush;

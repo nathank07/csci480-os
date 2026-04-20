@@ -159,9 +159,9 @@ public:
 
         uint32_t code_size = instructions.size() * 9;
         uint32_t code_pages = (code_size + 255) / 256;
-        uint32_t global_pages = 2;
-        uint32_t stack_pages = 2;
-        uint32_t heap_pages = 4;
+        uint32_t global_pages = 32;
+        uint32_t stack_pages = 64;
+        uint32_t heap_pages = 64;
         uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
 
         auto free_indices = std::views::iota(0u, (uint32_t)pages.size())

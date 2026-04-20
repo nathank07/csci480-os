@@ -102,6 +102,7 @@ def compile_expr(expr, output_path):
 
 def main():
     verbose = "-v" in sys.argv
+    decimal = "-d" in sys.argv
 
     # Build the VM
     print("Building VM...")
@@ -139,22 +140,35 @@ def main():
         # Map PID to its printed value from "Processing PID: X <VALUE>"
         # Take the LAST non-empty output per PID (the final result before exit)
         pid_output = {}
-        for pid, val in re.findall(r'Processing PID: (\w+) <([0-9a-fA-F]+)>', output):
-            pid_output[pid] = val
+        if decimal:
+            for pid, val in re.findall(r'Processing PID: (\w+) <(-?\d+)>', output):
+                pid_output[pid] = val
+        else:
+            for pid, val in re.findall(r'Processing PID: (\w+) <([0-9a-fA-F]+)>', output):
+                pid_output[pid] = val
 
         passed = 0
         failed = 0
 
         for i, (expr, value) in enumerate(test_cases):
-            hex_expected = to_hex_output(value)
+            if decimal:
+                str_expected = str(value)
+            else:
+                str_expected = to_hex_output(value)
             if i < len(added_pids):
                 pid = added_pids[i]
                 got = pid_output.get(pid)
-                if got == hex_expected:
-                    print(f"  PASS: {expr} = {value} (0x{hex_expected}) [PID {pid}]")
+                if got == str_expected:
+                    if decimal:
+                        print(f"  PASS: {expr} = {value} [PID {pid}]")
+                    else:
+                        print(f"  PASS: {expr} = {value} (0x{str_expected}) [PID {pid}]")
                     passed += 1
                 elif got is not None:
-                    print(f"  FAIL: {expr} = {value} (expected 0x{hex_expected}, got 0x{got}) [PID {pid}]")
+                    if decimal:
+                        print(f"  FAIL: {expr} = {value} (expected {str_expected}, got {got}) [PID {pid}]")
+                    else:
+                        print(f"  FAIL: {expr} = {value} (expected 0x{str_expected}, got 0x{got}) [PID {pid}]")
                     failed += 1
                 else:
                     print(f"  FAIL: {expr} = {value} (no output) [PID {pid}]")

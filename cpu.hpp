@@ -14,8 +14,8 @@ public:
 
     using Register = Instruction::Register;
 
-    CPU(uint32_t pid) : ticks{0}, sleep_state{Sleep::Disabled{}},
-            registers{}, ip{0}, pid{pid}, sp{0}, mem_start{0},
+    CPU(uint32_t pid, uint32_t sp_pos) : ticks{0}, sleep_state{Sleep::Disabled{}},
+            registers{}, ip{0}, pid{pid}, sp{sp_pos}, mem_start{0},
             sign_flag{true}, zero_flag{false} {}
 
     struct Sleep {
@@ -193,12 +193,12 @@ private:
     void addi(Register r, Imm i) { mut_reg(r) += i.v; }
     void addr(Register r1, Register r2) { mut_reg(r1) += read_reg(r2); }
     auto pushr(Register r, auto& m) {
-        return m.push_stack(read_reg(r))
-            .transform([&]() { sp.v += 4; });
+        sp.v -= 4;
+        return m.push_stack(sp.v, read_reg(r));
     }
     auto pushi(Imm i, auto& m) {
-        return m.push_stack(i.v)
-            .transform([&]() { sp.v += 4; });
+        sp.v -= 4;
+        return m.push_stack(sp.v, i.v);
     }
     void movi(Register r, Imm i) { mut_reg(r) = i.v; }
     void movr(Register r1, Register r2) { mut_reg(r1) = read_reg(r2); }
@@ -261,13 +261,15 @@ private:
         jmpa(address);
     }
     auto call(Register r, auto& m) {
-        return m.push_stack(ip.v + 9)
+        sp.v -= 4;
+        return m.push_stack(sp.v, ip.v + 9)
             .transform([&]() {
                 ip.v += static_cast<int32_t>(read_reg(r));
             });
     }
     auto callm(Register r, auto& m) {
-        return m.push_stack(ip.v + 9)
+        sp.v -= 4;
+        return m.push_stack(sp.v, ip.v + 9)
             .and_then([&]() {
                 return m.read_raw(read_reg(r), 4);
             })
@@ -278,21 +280,24 @@ private:
             });
     }
     auto ret(auto& m) {
-        return m.pop_stack()
+        return m.pop_stack(sp.v)
             .transform([&](uint32_t ret_addr) {
+                sp.v += 4;
                 ip.v = ret_addr;
             });
     }
 
     auto popr(Register r, auto& m) {
-        return m.pop_stack()
+        return m.pop_stack(sp.v)
             .transform([&](uint32_t value) {
+                sp.v += 4;
                 mut_reg(r) = value;
             });
     }
     auto popm(Register r, auto& m) {
-        return m.pop_stack()
+        return m.pop_stack(sp.v)
             .and_then([&](uint32_t value) {
+                sp.v += 4;
                 auto bytes = std::array<uint8_t, 4>{};
                 std::memcpy(bytes.data(), &value, 4);
                 return m.write_raw(read_reg(r),
