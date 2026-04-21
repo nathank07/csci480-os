@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <variant>
 #include <iostream>
+#include <limits>
 #include <optional>
 
 
@@ -315,12 +316,10 @@ private:
     }
 
     void input(Register r, std::istream& o) {
-        uint32_t result = 0;
-        char v;
-        for (int i = 0; i < 4 && o.get(v); i++) {
-            result |= (static_cast<uint32_t>(static_cast<uint8_t>(v)) << (i * 8));
-        }
-        mut_reg(r) = result;
+        int32_t result = 0;
+        o >> result;
+        o.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        mut_reg(r) = static_cast<uint32_t>(result);
     }
 
     void inputc(Register r, std::istream& o) {
