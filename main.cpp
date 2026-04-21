@@ -30,7 +30,7 @@ int main(int argc, char* argv[]) {
         while (os.get_process_count() > 0 || !file_queue.empty()) {
             os.step_process();
             try_load();
-            os.print_pages_in_use();
+            // os.print_pages_in_use();
         }
     } 
     // Otherwise, use the compiler provided to generate arithmetic statements
