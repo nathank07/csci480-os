@@ -9,7 +9,7 @@
 
 int main(int argc, char* argv[]) {
 
-    DefaultMidOS os;
+    MidOS os;
     std::queue<std::string> file_queue;
 
     auto try_load = [&]() {

@@ -1,9 +1,10 @@
 #pragma once
 
 #include "cpu.hpp"
-#include "memory.hpp"
+#include "mmu.hpp"
 #include "pcb.hpp"
 #include "instructions.hpp"
+#include "page.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -16,24 +17,29 @@
 #include <ranges>
 #include <variant>
 #include <stack>
+#include <queue>
 
 class MidOS {
 
     struct PageTable {
-        std::vector<int64_t> owner; // -1 = free, otherwise PID
+        std::vector<std::optional<Page>> owner;
+        std::queue<Page> in_mem_pages;
 
         PageTable(std::size_t num_pages)
-            : owner(num_pages, -1) {}
+            : owner(num_pages, std::nullopt) {}
 
         std::size_t size() const { return owner.size(); }
-        bool is_free(std::size_t i) const { return owner[i] == -1; }
+
+        bool is_free(std::size_t i) const { 
+            return owner[i] == std::nullopt; 
+        }
 
         void allocate(std::size_t i, uint32_t pid) {
-            owner[i] = static_cast<int64_t>(pid);
+            owner[i] = Page{pid};
         }
 
         void free(std::size_t i) {
-            owner[i] = -1;
+            owner[i] = std::nullopt;
         }
     };
 
@@ -128,6 +134,34 @@ public:
 
     std::size_t get_process_count() const { return processes.pids_in_use.size(); }
 
+    std::optional<MemoryManager> allocate_pages(
+        std::vector<std::array<uint8_t, 9>>& instructions, 
+        std::vector<uint32_t>& page_addrs
+    ) {
+        uint32_t code_size = instructions.size() * 9;
+        uint32_t code_pages = (code_size + 255) / 256;
+        uint32_t global_pages = 32;
+        uint32_t stack_pages = 64;
+        uint32_t heap_pages = 64;
+        uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
+
+        auto free_indices = std::views::iota(0u, (uint32_t)pages.size())
+            | std::views::filter([&](uint32_t i) { return pages.is_free(i); })
+            | std::views::take(pages_required)
+            | std::views::transform([](uint32_t i) { return i * 256; });
+
+        std::ranges::copy(free_indices, std::back_inserter(page_addrs));
+
+        if (page_addrs.size() < pages_required) {
+            return std::nullopt;
+        }
+
+        uint32_t code_limit = code_pages * 256;
+        uint32_t global_limit = global_pages * 256;
+        uint32_t stack_limit = stack_pages * 256;
+        return MemoryManager(memory, page_addrs, code_limit, global_limit, stack_limit);
+    }
+
     bool load_file_into_memory(const std::string& file_path) {
         std::ifstream file(file_path);
         if (!file.is_open()) {
@@ -157,40 +191,14 @@ public:
             instructions.push_back(Instruction::to_bytes(*instr));
         }
 
-        uint32_t code_size = instructions.size() * 9;
-        uint32_t code_pages = (code_size + 255) / 256;
-        uint32_t global_pages = 32;
-        uint32_t stack_pages = 64;
-        uint32_t heap_pages = 64;
-        uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
-
-        auto free_indices = std::views::iota(0u, (uint32_t)pages.size())
-            | std::views::filter([&](uint32_t i) { return pages.is_free(i); })
-            | std::views::take(pages_required)
-            | std::views::transform([](uint32_t i) { return i * 256; });
-
         std::vector<uint32_t> page_addrs;
-        std::ranges::copy(free_indices, std::back_inserter(page_addrs));
+        auto mmu = allocate_pages(instructions, page_addrs);
 
-        if (page_addrs.size() < pages_required) {
-            std::cerr << "Out of memory loading " << file_path << std::endl;
-            return false;
+        if (!mmu) {
+            std::cerr << "Out of memory (and swap) loading " << file_path << std::endl;
         }
-
-        uint32_t code_limit = code_pages * 256;
-        uint32_t global_limit = global_pages * 256;
-        uint32_t stack_limit = stack_pages * 256;
-        MemoryManager mmu(memory, page_addrs, code_limit, global_limit, stack_limit);
-
-        for (auto& bytes : instructions) {
-            auto result = mmu.write_instr(bytes);
-            if (!result) {
-                std::cerr << "Memory Error loading " << file_path << std::endl;
-                return false;
-            }
-        }
-
-        auto pid = processes.add_to_priority_map(std::move(mmu), 15);
+        
+        auto pid = processes.add_to_priority_map(std::move(*mmu), 15);
         if (!pid) return false;
 
         for (auto addr : page_addrs) {
@@ -213,11 +221,11 @@ public:
         std::cout << std::dec << "\n";
         for (std::size_t i = 0; i < pages.size(); i++) {
             auto owner = pages.owner[i];
-            if (owner == -1) {
+            if (!owner) {
                 std::cout << '.';
             } else {
                 // 0-9 -> '0'-'9', 10-35 -> 'a'-'z'
-                int digit = owner % 36;
+                int digit = owner->pid % 36;
                 std::cout << static_cast<char>(digit < 10 ? '0' + digit : 'a' + digit - 10);
             }
             if ((i + 1) % 64 == 0) std::cout << "\n";
@@ -304,5 +312,3 @@ public:
     }
 
 };
-
-using DefaultMidOS = MidOS;

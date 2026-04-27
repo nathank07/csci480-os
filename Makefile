@@ -1,4 +1,4 @@
-CXX = g++-13
+CXX = g++
 CXXFLAGS = -std=c++23 -Wall -Wextra -Wpedantic
 TARGET = main
 SRCS = main.cpp instructions.cpp

@@ -1,6 +1,6 @@
 #pragma once
 #include "cpu.hpp"
-#include "memory.hpp"
+#include "mmu.hpp"
 
 
 struct PCB {

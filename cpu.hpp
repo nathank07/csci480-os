@@ -1,7 +1,7 @@
 #pragma once
 
 #include "instructions.hpp"
-#include "memory.hpp"
+#include "mmu.hpp"
 #include "utils.hpp"
 #include <cstdint>
 #include <variant>

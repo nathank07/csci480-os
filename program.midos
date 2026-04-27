@@ -1,0 +1,7 @@
+int4 x;
+x := 0;
+
+while (x < 1000) {
+    print("Hello, world!\n");
+    x := x + 1;
+}
