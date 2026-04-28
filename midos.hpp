@@ -81,7 +81,7 @@ public:
             page_ids.pages_in_use[swap_idx] = victim_page;
             page_ids.pages_in_use[victim_idx] = incoming_page;
 
-            std::cout << "PF:" << victim_pid << "->" << page_ids.pages_in_use[victim_idx]->pid << "\n";
+            std::cout << "\033[31m" << "PF:" << victim_page.pid << "->" << incoming_page.pid << "\033[0m\n";
 
             page_ids.real_pages_queue.push(victim_idx);
             return victim_real_addr;
