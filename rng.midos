@@ -1,3 +1,0 @@
-int4 uninitalized;
-
-print(uninitalized);

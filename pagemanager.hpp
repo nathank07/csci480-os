@@ -2,15 +2,17 @@
 
 #include "memory.hpp"
 #include "mmu.hpp"
-#include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <queue>
-#include <ranges>
+#include <utility>
 #include <vector>
+
+enum class PageType { Code, Global, Heap, Stack };
 
 struct Page {
     uint32_t pid;
+    PageType type = PageType::Code;
     // is_valid not needed because it's handled by the memory class
     bool is_dirty = false;
 };
@@ -28,8 +30,8 @@ struct PageManager {
         return pages_in_use[i] == std::nullopt; 
     }
 
-    void allocate(std::size_t i, uint32_t pid, Memory&) {
-        pages_in_use[i] = Page{pid};
+    void allocate(std::size_t i, uint32_t pid, Memory&, PageType type = PageType::Code) {
+        pages_in_use[i] = Page{pid, type};
         if (i < size() / 3)
             real_pages_queue.push(i);
     }
@@ -47,37 +49,49 @@ struct PageManager {
 
     std::optional<MemoryManager> create_memory_manager(
         std::vector<std::array<uint8_t, 9>>& instructions,
-        std::vector<uint32_t>& maybe_page_addrs,
+        std::vector<std::pair<uint32_t, PageType>>& maybe_page_addrs,
         Memory& memory,
         std::function<uint32_t(uint32_t)> replace_virtual_page
-    ) 
+    )
     {
         uint32_t code_size = instructions.size() * 9;
         uint32_t code_pages = (code_size + 255) / 256;
         uint32_t global_pages = 0; // these two not used because it's hard to
         uint32_t heap_pages = 0;  // demonstrate swap usage, and the compiler/os doesnt support
-                                 // these two memory spaces 
+                                 // these two memory spaces
         uint32_t stack_pages = 2;
         uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
 
-        auto free_indices = std::views::iota(0u, (uint32_t)size())
-            | std::views::filter([&](uint32_t i) { return is_free(i); })
-            | std::views::take(pages_required)
-            | std::views::transform([](uint32_t i) { return i * 256; });
+        auto page_type_for = [&](uint32_t j) -> PageType {
+            if (j < code_pages)                                    return PageType::Code;
+            if (j < code_pages + global_pages)                     return PageType::Global;
+            if (j < code_pages + global_pages + heap_pages)        return PageType::Heap;
+            return PageType::Stack;
+        };
 
-        std::ranges::copy(free_indices, std::back_inserter(maybe_page_addrs));
+        uint32_t j = 0;
+        for (uint32_t i = 0; i < (uint32_t)size() && j < pages_required; i++) {
+            if (is_free(i)) {
+                maybe_page_addrs.push_back({i * 256, page_type_for(j)});
+                j++;
+            }
+        }
 
         if (maybe_page_addrs.size() < pages_required) {
             return std::nullopt;
         }
+
+        std::vector<uint32_t> addrs;
+        addrs.reserve(maybe_page_addrs.size());
+        for (auto& [addr, _] : maybe_page_addrs) addrs.push_back(addr);
 
         uint32_t code_limit = code_pages * 256;
         uint32_t global_limit = global_pages * 256;
         uint32_t stack_limit = stack_pages * 256;
 
         return MemoryManager(
-            memory, maybe_page_addrs, 
-            replace_virtual_page, 
+            memory, addrs,
+            replace_virtual_page,
             code_limit, global_limit, stack_limit
         );
     }

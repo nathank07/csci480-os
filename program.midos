@@ -1,7 +1,0 @@
-int4 x;
-
-x := 10;
-
-print(x, "\n");
-#print(x ^ 2, "\n");
-#print(x ^ 3, "\n");

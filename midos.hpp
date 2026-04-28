@@ -65,7 +65,7 @@ public:
             instructions.push_back(Instruction::to_bytes(*instr));
         }
 
-        std::vector<uint32_t> maybe_page_addrs;
+        std::vector<std::pair<uint32_t, PageType>> maybe_page_addrs;
         auto mmu = page_ids.create_memory_manager(instructions, maybe_page_addrs, memory, [&](uint32_t swap_addr) -> uint32_t {
             uint32_t victim_idx = page_ids.next_free_page_idx();
 
@@ -75,7 +75,14 @@ public:
             memory.switch_real_and_swap_pages(victim_real_addr, swap_addr, MemoryManager::page_size);
             processes.change_pid_page_to(victim_pid, victim_real_addr, swap_addr);
 
-            page_ids.pages_in_use[victim_idx] = Page{executing_pid};
+            uint32_t swap_idx = swap_addr / MemoryManager::page_size;
+            Page victim_page = *page_ids.pages_in_use[victim_idx];
+            Page incoming_page = *page_ids.pages_in_use[swap_idx];
+            page_ids.pages_in_use[swap_idx] = victim_page;
+            page_ids.pages_in_use[victim_idx] = incoming_page;
+
+            std::cout << "PF:" << victim_pid << "->" << page_ids.pages_in_use[victim_idx]->pid << "\n";
+
             page_ids.real_pages_queue.push(victim_idx);
             return victim_real_addr;
         });
@@ -85,18 +92,21 @@ public:
             return false;
         }
 
-        for (auto& instr : instructions) {
-            if (!mmu->write_instr(instr)) {
-                std::cerr << "Failed to write instructions for " << file_path << std::endl;
-                return false;
-            }
-        }
-
         auto pid = processes.add_to_priority_map(std::move(*mmu), 15);
         if (!pid) return false;
 
-        for (auto addr : maybe_page_addrs) {
-            page_ids.allocate(addr / 256, *pid, memory);
+        for (auto& [addr, type] : maybe_page_addrs) {
+            page_ids.allocate(addr / 256, *pid, memory, type);
+        }
+
+        executing_pid = *pid;
+        auto& pcb = processes.priority_map[15].back();
+        for (auto& instr : instructions) {
+            if (!pcb.mmu.write_instr(instr)) {
+                std::cerr << "Failed to write instructions for " << file_path << std::endl;
+                processes.kill_process(*pid, page_ids);
+                return false;
+            }
         }
 
         return true;
@@ -111,27 +121,11 @@ public:
     //     }
     // }
 
-    void print_pages_in_use() {
-        std::cout << std::dec << "\n";
-        for (std::size_t i = 0; i < page_ids.size(); i++) {
-            auto owner = page_ids.pages_in_use[i];
-            if (!owner) {
-                std::cout << '.';
-            } else {
-                // 0-9 -> '0'-'9', 10-35 -> 'a'-'z'
-                int digit = owner->pid % 36;
-                std::cout << static_cast<char>(digit < 10 ? '0' + digit : 'a' + digit - 10);
-            }
-            if ((i + 1) % 64 == 0) std::cout << "\n";
-        }
-        std::cout << "\n";
-    }
 
     void print_memory_map() {
-        uint32_t real_size = memory.in_memory.size();
         auto n = page_ids.size() / 3;  // real frames only
 
-        // Build frame -> pid from actual page tables
+        // Build frame -> pid and frame -> type from actual page tables
         std::vector<std::optional<uint32_t>> frame_owner(page_ids.size(), std::nullopt);
         for (auto& vec : processes.priority_map) {
             for (auto& pcb : vec) {
@@ -143,6 +137,16 @@ public:
             }
         }
 
+        auto ansi_for = [](PageType t) -> const char* {
+            switch (t) {
+                case PageType::Code:   return "\033[38;5;220m"; // golden yellow
+                case PageType::Global: return "\033[32m"; // green
+                case PageType::Heap:   return "\033[34m"; // blue
+                case PageType::Stack:  return "\033[38;5;208m"; // orange
+            }
+            return "\033[0m";
+        };
+
         auto print_range = [&](std::size_t from, std::size_t to) {
             for (std::size_t i = from; i < to; i++) {
                 auto& owner = frame_owner[i];
@@ -150,7 +154,12 @@ public:
                     std::cout << '.';
                 } else {
                     int digit = *owner % 36;
-                    std::cout << static_cast<char>(digit < 10 ? '0' + digit : 'a' + digit - 10);
+                    char c = digit < 10 ? '0' + digit : 'a' + digit - 10;
+                    if (page_ids.pages_in_use[i]) {
+                        std::cout << ansi_for(page_ids.pages_in_use[i]->type) << c << "\033[0m";
+                    } else {
+                        std::cout << c;
+                    }
                 }
                 if ((i - from + 1) % 64 == 0) std::cout << "\n";
             }
@@ -239,7 +248,7 @@ public:
 
     void run(std::istream& input = std::cin) {
         while (step_process(input)) {
-            print_pages_in_use();
+            print_memory_map();
         }
     }
 

@@ -190,7 +190,11 @@ private:
 
     // **the functions marked auto are std::expected<void, MemoryError>. Manually
     // defining the template for each of them is very ugly though. 
-    void incr(Register r) { mut_reg(r) += 1; }
+    void incr(Register r) {
+        if (r < Register::R1 || r > Register::R14)
+            std::cerr << "[incr] invalid register " << (int)r << " at ip=" << ip.v << "\n";
+        mut_reg(r) += 1;
+    }
     void addi(Register r, Imm i) { mut_reg(r) += i.v; }
     void addr(Register r1, Register r2) { mut_reg(r1) += read_reg(r2); }
     auto pushr(Register r, auto& m) {
