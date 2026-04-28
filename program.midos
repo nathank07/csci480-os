@@ -1,7 +1,7 @@
 int4 x;
-x := 0;
 
-while (x < 1000) {
-    print("Hello, world!\n");
-    x := x + 1;
-}
+x := 10;
+
+print(x, "\n");
+#print(x ^ 2, "\n");
+#print(x ^ 3, "\n");

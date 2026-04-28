@@ -2,7 +2,7 @@ movr r3, r13
 addi r3, #-4
 addi r13, #-4
 pushr r10
-movi r10, #0
+movi r10, #10
 addi r3, #0
 movrm r3, r10
 addi r3, #0
@@ -10,46 +10,7 @@ popr r10
 addi r3, #0
 movmr r1, r3
 addi r3, #0
-pushr r1
-cmpi r1, #1000
-popr r1
-jgti #351
-jei #342
-jmpi #9
-movi r1, @H
-printcr r1
-movi r1, @e
-printcr r1
-movi r1, @l
-printcr r1
-movi r1, @l
-printcr r1
-movi r1, @o
-printcr r1
-movi r1, #44
-printcr r1
-movi r1, #32
-printcr r1
-movi r1, @w
-printcr r1
-movi r1, @o
-printcr r1
-movi r1, @r
-printcr r1
-movi r1, @l
-printcr r1
-movi r1, @d
-printcr r1
-movi r1, #33
-printcr r1
+printr r1
 movi r1, #10
 printcr r1
-addi r3, #0
-movmr r2, r3
-addi r3, #0
-addi r2, #1
-addi r3, #0
-movrm r3, r2
-addi r3, #0
-jmpi #-396
 exit

@@ -2,10 +2,11 @@
 
 #include "cpu.hpp"
 #include "mmu.hpp"
+#include "memory.hpp"
 #include "pcb.hpp"
 #include "instructions.hpp"
-#include "page.hpp"
-#include <algorithm>
+#include "pagemanager.hpp"
+#include "processmanager.hpp"
 #include <array>
 #include <cstdint>
 #include <set>
@@ -14,153 +15,26 @@
 #include <string>
 #include <regex>
 #include <iostream>
-#include <ranges>
-#include <variant>
 #include <stack>
 #include <queue>
 
 class MidOS {
 
-    struct PageTable {
-        std::vector<std::optional<Page>> owner;
-        std::queue<Page> in_mem_pages;
-
-        PageTable(std::size_t num_pages)
-            : owner(num_pages, std::nullopt) {}
-
-        std::size_t size() const { return owner.size(); }
-
-        bool is_free(std::size_t i) const { 
-            return owner[i] == std::nullopt; 
-        }
-
-        void allocate(std::size_t i, uint32_t pid) {
-            owner[i] = Page{pid};
-        }
-
-        void free(std::size_t i) {
-            owner[i] = std::nullopt;
-        }
-    };
-
-    struct Processes {
-        std::array<std::vector<PCB>, 32> priority_map;
-        std::set<uint32_t> pids_in_use;
-
-        void kill_process(uint32_t pid, PageTable& page_table) {
-
-            std::cout << std::dec << "Killing pid: " << pid << "\n";
-
-            for (auto& vec : priority_map) {
-                auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
-                    return p.cpu.get_pid() == pid;
-                });
-
-                if (it != vec.end()) {
-                    for (auto addr : it->mmu.pages_used()) {
-                        page_table.free(addr);
-                    }
-                    vec.erase(it);
-                    pids_in_use.erase(pid);
-                    return;
-                }
-            }
-        }
-
-        void change_priority(const PCB& pcb, uint8_t new_priority) {
-            auto pid = pcb.cpu.get_pid();
-
-            for (auto& vec : priority_map) {
-
-                auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
-                    return p.cpu.get_pid() == pid;
-                });
-
-                if (it != vec.end()) {
-                    auto moved = std::move(*it);
-                    vec.erase(it);
-                    priority_map[new_priority].push_back(std::move(moved));
-                    return;
-                }
-            }
-        }
-
-        void incr_sleeping_processes(uint32_t ticks) {
-            for (auto& vec : priority_map) {
-                for (auto& process : vec) {
-                    process.cpu.incr_sleep(ticks);
-                }
-            }
-        }
-        
-        std::optional<uint32_t> add_to_priority_map(MemoryManager&& mmu, uint8_t priority) {
-
-            std::optional<uint32_t> lowest_pid = [&]() -> std::optional<uint32_t> {
-                if (pids_in_use.empty())
-                    return 0;
-                uint32_t next = *pids_in_use.rbegin() + 1;
-                if (next != 0) // didn't overflow
-                    return next;
-                for (uint32_t i = 0; i < UINT32_MAX; i++) {
-                    if (!pids_in_use.contains(i))
-                        return i;
-                }
-                return {};
-            }();
-
-            if (!lowest_pid) return {};
-
-            std::cout << std::dec << "Added pid: " << *lowest_pid << "\n";
-
-            pids_in_use.insert(*lowest_pid);
-            priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
-            return *lowest_pid;
-        }
-
-    };
-
-    std::vector<uint8_t> memory;
-    PageTable pages;
-    Processes processes;
+    Memory memory;
+    PageManager page_ids;
+    ProcessManager processes;
     uint8_t current_step_priority = 31;
     std::size_t current_step_process = 0;
     std::stack<std::function<void()>> priority_postpone_func;
+    uint32_t executing_pid = 0;
 
 public:
 
-    MidOS(uint32_t mem_size = 65536)
-        : memory(mem_size, 0)
-        , pages(mem_size / 256) {}
+    MidOS(uint32_t mem_size = 32768)
+        : memory(mem_size)
+        , page_ids(mem_size / 256) {}
 
     std::size_t get_process_count() const { return processes.pids_in_use.size(); }
-
-    std::optional<MemoryManager> allocate_pages(
-        std::vector<std::array<uint8_t, 9>>& instructions, 
-        std::vector<uint32_t>& page_addrs
-    ) {
-        uint32_t code_size = instructions.size() * 9;
-        uint32_t code_pages = (code_size + 255) / 256;
-        uint32_t global_pages = 32;
-        uint32_t stack_pages = 64;
-        uint32_t heap_pages = 64;
-        uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
-
-        auto free_indices = std::views::iota(0u, (uint32_t)pages.size())
-            | std::views::filter([&](uint32_t i) { return pages.is_free(i); })
-            | std::views::take(pages_required)
-            | std::views::transform([](uint32_t i) { return i * 256; });
-
-        std::ranges::copy(free_indices, std::back_inserter(page_addrs));
-
-        if (page_addrs.size() < pages_required) {
-            return std::nullopt;
-        }
-
-        uint32_t code_limit = code_pages * 256;
-        uint32_t global_limit = global_pages * 256;
-        uint32_t stack_limit = stack_pages * 256;
-        return MemoryManager(memory, page_addrs, code_limit, global_limit, stack_limit);
-    }
 
     bool load_file_into_memory(const std::string& file_path) {
         std::ifstream file(file_path);
@@ -191,36 +65,56 @@ public:
             instructions.push_back(Instruction::to_bytes(*instr));
         }
 
-        std::vector<uint32_t> page_addrs;
-        auto mmu = allocate_pages(instructions, page_addrs);
+        std::vector<uint32_t> maybe_page_addrs;
+        auto mmu = page_ids.create_memory_manager(instructions, maybe_page_addrs, memory, [&](uint32_t swap_addr) -> uint32_t {
+            uint32_t victim_idx = page_ids.next_free_page_idx();
+
+            uint32_t victim_real_addr = victim_idx * MemoryManager::page_size;
+            uint32_t victim_pid = page_ids.pages_in_use[victim_idx]->pid;
+
+            memory.switch_real_and_swap_pages(victim_real_addr, swap_addr, MemoryManager::page_size);
+            processes.change_pid_page_to(victim_pid, victim_real_addr, swap_addr);
+
+            page_ids.pages_in_use[victim_idx] = Page{executing_pid};
+            page_ids.real_pages_queue.push(victim_idx);
+            return victim_real_addr;
+        });
 
         if (!mmu) {
             std::cerr << "Out of memory (and swap) loading " << file_path << std::endl;
+            return false;
         }
-        
+
+        for (auto& instr : instructions) {
+            if (!mmu->write_instr(instr)) {
+                std::cerr << "Failed to write instructions for " << file_path << std::endl;
+                return false;
+            }
+        }
+
         auto pid = processes.add_to_priority_map(std::move(*mmu), 15);
         if (!pid) return false;
 
-        for (auto addr : page_addrs) {
-            pages.allocate(addr / 256, *pid);
+        for (auto addr : maybe_page_addrs) {
+            page_ids.allocate(addr / 256, *pid, memory);
         }
 
         return true;
     }
 
-    void dump_memory(std::ostream& os) const {
-        for (uint32_t i = 0; i < 256; ++i) {
-            if (i > 0 && i % 9 == 0)
-                os << '\n';
-            os << std::hex << std::setfill('0') << std::setw(2)
-               << static_cast<int>(memory[i]) << ' ';
-        }
-    }
+    // void dump_memory(std::ostream& os) const {
+    //     for (uint32_t i = 0; i < 256; ++i) {
+    //         if (i > 0 && i % 9 == 0)
+    //             os << '\n';
+    //         os << std::hex << std::setfill('0') << std::setw(2)
+    //            << static_cast<int>(memory[i]) << ' ';
+    //     }
+    // }
 
     void print_pages_in_use() {
         std::cout << std::dec << "\n";
-        for (std::size_t i = 0; i < pages.size(); i++) {
-            auto owner = pages.owner[i];
+        for (std::size_t i = 0; i < page_ids.size(); i++) {
+            auto owner = page_ids.pages_in_use[i];
             if (!owner) {
                 std::cout << '.';
             } else {
@@ -231,6 +125,43 @@ public:
             if ((i + 1) % 64 == 0) std::cout << "\n";
         }
         std::cout << "\n";
+    }
+
+    void print_memory_map() {
+        uint32_t real_size = memory.in_memory.size();
+        auto n = page_ids.size() / 3;  // real frames only
+
+        // Build frame -> pid from actual page tables
+        std::vector<std::optional<uint32_t>> frame_owner(page_ids.size(), std::nullopt);
+        for (auto& vec : processes.priority_map) {
+            for (auto& pcb : vec) {
+                for (uint32_t phys : pcb.mmu.page_table) {
+                    uint32_t frame = phys / MemoryManager::page_size;
+                    if (frame < frame_owner.size())
+                        frame_owner[frame] = pcb.cpu.get_pid();
+                }
+            }
+        }
+
+        auto print_range = [&](std::size_t from, std::size_t to) {
+            for (std::size_t i = from; i < to; i++) {
+                auto& owner = frame_owner[i];
+                if (!owner) {
+                    std::cout << '.';
+                } else {
+                    int digit = *owner % 36;
+                    std::cout << static_cast<char>(digit < 10 ? '0' + digit : 'a' + digit - 10);
+                }
+                if ((i - from + 1) % 64 == 0) std::cout << "\n";
+            }
+            std::cout << "\n";
+        };
+
+        std::cout << std::dec << "\n--- real memory ---\n";
+        print_range(0, n);
+
+        std::cout << "--- swap ---\n";
+        print_range(n, page_ids.size());
     }
 
     bool step_process(std::istream& input = std::cin) {
@@ -259,9 +190,10 @@ public:
         }
 
         auto pid = process.cpu.get_pid();
+        executing_pid = pid;
         std::cout << std::dec << "Processing PID: " << pid << " <";
 
-        auto quantum = current_step_priority + 1;
+        auto quantum = 1000;
         auto ticks_begin = process.cpu.get_ticks();
         auto execution = process.cpu.execute(process.mmu, quantum, input);
         auto total_ticks = process.cpu.get_ticks() - ticks_begin;
@@ -272,7 +204,7 @@ public:
 
         if (!execution) {
             std::cout << std::dec << "PID " << pid << " failed: " << execution.error() << "\n";
-            priority_postpone_func.push([this, pid](){ processes.kill_process(pid, pages); });
+            priority_postpone_func.push([this, pid](){ processes.kill_process(pid, page_ids); });
             return true;
         }
 
@@ -280,7 +212,7 @@ public:
 
         switch (result) {
             case CPU::ContextSwitch::ProcessTerminated: {
-                priority_postpone_func.push([this, pid](){ processes.kill_process(pid, pages); });
+                priority_postpone_func.push([this, pid](){ processes.kill_process(pid, page_ids); });
                 return true;
             }
             case CPU::ContextSwitch::QuantumExpired: {
