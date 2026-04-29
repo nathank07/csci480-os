@@ -3,6 +3,7 @@
 #include "instructions.hpp"
 #include "mmu.hpp"
 #include "utils.hpp"
+#include <cassert>
 #include <cstdint>
 #include <variant>
 #include <iostream>
@@ -127,12 +128,17 @@ private:
     bool sign_flag = false;
     bool zero_flag = false;
 
+
     uint32_t& mut_reg(Register r) {
         if (r <= Register::R10) { return registers[r - 1]; }
         if (r == Register::R11) { return ip.v; };
         // if (r == Register::R12) { return pid.v; }; should not be mutable
         if (r == Register::R13) { return sp.v; };
         if (r == Register::R14) { return mem_start.v; };
+        
+        assert(false && "R12 mutated");
+
+        __builtin_unreachable();
     }
 
     uint32_t read_reg(Register r) {
@@ -226,18 +232,18 @@ private:
                 return m.write_raw(read_reg(r1), bytes);
             });
     }
-    void printr(Register r) { std::cout << std::dec << static_cast<int32_t>(read_reg(r)); }
-    auto printm(Register r, auto& m) {
+    void printr(Register r, std::ostream& o) { o << std::dec << static_cast<int32_t>(read_reg(r)); }
+    auto printm(Register r, auto& m, std::ostream& o) {
         return m.read_raw(read_reg(r), 1)
             .transform([&](auto&& bytes) {
-                std::cout << std::hex << bytes[0];
+                o << std::hex << bytes[0];
             });
     }
-    void printcr(Register r) { std::cout << static_cast<char>(read_reg(r)); }
-    auto printcm(Register r, auto& m) {
+    void printcr(Register r, std::ostream& o) { o << static_cast<char>(read_reg(r)); }
+    auto printcm(Register r, auto& m, std::ostream& o) {
         return m.read_raw(read_reg(r), 1)
             .transform([&](auto&& val) {
-                std::cout << static_cast<char>(val[0]);
+                o << static_cast<char>(val[0]);
             });
     }
     void jmp(Register r) { jmpa(AA{read_reg(r)}); }
@@ -351,7 +357,7 @@ public:
         const std::optional<uint8_t> new_priority;
     };
 
-    inline std::expected<CpuExecution, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input) {
+    inline std::expected<CpuExecution, Error> execute(MemoryManager& m, uint32_t quantum, std::istream& input, std::ostream& output) {
 
         std::optional<uint8_t> new_priority = {};
 
@@ -381,10 +387,10 @@ public:
                 [&](Instruction::Movmr& i)   -> Res { return movmr(i.r1, i.r2, m); },
                 [&](Instruction::Movrm& i)   -> Res { return movrm(i.r1, i.r2, m); },
                 [&](Instruction::Movmm& i)   -> Res { return movmm(i.r1, i.r2, m); },
-                [&](Instruction::Printr& i)  -> Res { printr(i.r); return {}; },
-                [&](Instruction::Printm& i)  -> Res { return printm(i.r, m); },
-                [&](Instruction::Printcr& i) -> Res { printcr(i.r); return {}; },
-                [&](Instruction::Printcm& i) -> Res { return printcm(i.r, m); },
+                [&](Instruction::Printr& i)  -> Res { printr(i.r, output); return {}; },
+                [&](Instruction::Printm& i)  -> Res { return printm(i.r, m, output); },
+                [&](Instruction::Printcr& i) -> Res { printcr(i.r, output); return {}; },
+                [&](Instruction::Printcm& i) -> Res { return printcm(i.r, m, output); },
                 [&](Instruction::Cmpi& i)    -> Res { cmpi(i.r, i.i); return {}; },
                 [&](Instruction::Cmpr& i)    -> Res { cmpr(i.r1, i.r2); return {}; },
                 [&](Instruction::Popr& i)    -> Res { return popr(i.r, m); },

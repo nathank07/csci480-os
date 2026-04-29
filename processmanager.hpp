@@ -84,10 +84,10 @@ struct ProcessManager {
     // This is a helper function meant to be passed to the MMU lambda,
     // so that on a page fault, when a swap is preformed, the old pid
     // doesn't accidentally share a page with the new swap performed.
-    void change_pid_page_to(uint32_t pid, uint32_t replace_page_addr, uint32_t with_page_addr) {
+    void change_pid_page_to(uint32_t outdated_pid, uint32_t replace_page_addr, uint32_t with_page_addr) {
         for (auto& vec : priority_map) {
-            auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
-                return p.cpu.get_pid() == pid;
+            auto it = std::find_if(vec.begin(), vec.end(), [outdated_pid](const PCB& p) {
+                return p.cpu.get_pid() == outdated_pid;
             });
 
             if (it != vec.end()) {

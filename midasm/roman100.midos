@@ -1,7 +1,7 @@
 # Test of nested if/else
 
 
-#print("This program lists every roman numeral between 1-100\n\n");
+print("100 rnums\n\n");
 
 int4 number;
 int4 n;
@@ -11,7 +11,7 @@ while(n < 100) {
     n := n + 1;
     number := n;
 
-    #print(number, ": ");
+    print(number, ": ");
 
     int4 thousands;
 
@@ -92,5 +92,5 @@ while(n < 100) {
     else if (number = 9)
       print("IX");
 
-    #print("\n");
+    print("\n");
 }

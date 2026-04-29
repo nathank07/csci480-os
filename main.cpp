@@ -29,7 +29,9 @@ int main(int argc, char* argv[]) {
         try_load();
     }
     
-    std::cout << "\nTotal page faults: " << os.page_faults() << "\n";
+    std::cout << "\n\nTotal page faults: " << os.page_faults() << "\n";
+    std::cout << "Total context switches: " << os.context_switches() << "\n";
+    std::cout << "Total quantum consumed: " << os.quantum_consumed_total() << "\n";
 
     return 0;
 }

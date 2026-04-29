@@ -1,6 +1,28 @@
 movr r3, r13
 addi r3, #-20
 addi r13, #-20
+movi r1, #49
+printcr r1
+movi r1, #48
+printcr r1
+movi r1, #48
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, @u
+printcr r1
+movi r1, @m
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #10
+printcr r1
+movi r1, #10
+printcr r1
 pushr r10
 movi r10, #0
 addi r3, #8
@@ -13,8 +35,8 @@ addi r3, #-8
 pushr r4
 cmpi r4, #100
 popr r4
-jgti #7164
-jei #7155
+jgti #7254
+jei #7245
 jmpi #9
 addi r3, #8
 movmr r2, r3
@@ -29,6 +51,14 @@ addi r3, #-8
 addi r3, #16
 movrm r3, r1
 addi r3, #-16
+addi r3, #16
+movmr r4, r3
+addi r3, #-16
+printr r4
+movi r4, #58
+printcr r4
+movi r4, #32
+printcr r4
 addi r3, #16
 movmr r2, r3
 addi r3, #-16
@@ -808,5 +838,7 @@ movi r4, @I
 printcr r4
 movi r4, @X
 printcr r4
-jmpi #-7209
+movi r4, #10
+printcr r4
+jmpi #-7299
 exit

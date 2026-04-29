@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <set>
 #include <fstream>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
 #include <regex>
@@ -27,12 +28,19 @@ class MidOS {
     std::size_t current_step_process = 0;
     std::stack<std::function<void()>> priority_postpone_func;
     uint64_t page_faults_counter = 0;
+    uint64_t quantum_consumed = 0;
+    uint64_t context_switches_made = 0;
+    static constexpr uint64_t quantum = 1000;
 
 public:
 
     MidOS(uint32_t mem_size = 32768)
         : memory(mem_size)
-        , page_ids(mem_size / 256) {}
+        , page_ids(mem_size / 256)
+    {
+        std::filesystem::remove_all("pids");
+        std::filesystem::create_directory("pids");
+    }
 
     std::size_t get_process_count() const { return processes.pids_in_use.size(); }
 
@@ -183,11 +191,14 @@ public:
         auto pid = process.cpu.get_pid();
         std::cout << std::dec << "Processing PID: " << pid << " <";
 
-        auto quantum = 1000;
+        std::ofstream pid_out("pids/" + std::to_string(pid), std::ios::app);
+
         auto ticks_begin = process.cpu.get_ticks();
-        auto execution = process.cpu.execute(process.mmu, quantum, input);
+        auto execution = process.cpu.execute(process.mmu, quantum, input, pid_out);
         auto total_ticks = process.cpu.get_ticks() - ticks_begin;
         processes.incr_sleeping_processes(total_ticks);
+        quantum_consumed += total_ticks;
+        context_switches_made++;
         current_step_process++;
 
         std::cout << ">\n";
@@ -205,10 +216,7 @@ public:
                 priority_postpone_func.push([this, pid](){ processes.kill_process(pid, page_ids); });
                 return true;
             }
-            case CPU::ContextSwitch::QuantumExpired: {
-                process.time_quant += 1;
-                break;
-            }
+            case CPU::ContextSwitch::QuantumExpired: { break; }
             case CPU::ContextSwitch::SleepSwitch: { break; }
             case CPU::ContextSwitch::IOSwitch: { break; }
             default: {
@@ -235,6 +243,14 @@ public:
 
     uint64_t page_faults() {
         return page_faults_counter;
+    }
+
+    uint64_t context_switches() {
+        return context_switches_made;
+    }
+
+    uint64_t quantum_consumed_total() {
+        return quantum_consumed;
     }
 
 };

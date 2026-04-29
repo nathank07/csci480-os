@@ -4,7 +4,6 @@
 #include "mmu.hpp"
 #include <cstdint>
 #include <optional>
-#include <queue>
 #include <utility>
 #include <vector>
 
@@ -33,9 +32,12 @@ struct Pager {
 
     std::size_t size() const { return pages_in_use.size(); }
 
-    bool is_free(std::size_t i) const { 
-        return pages_in_use[i] == std::nullopt; 
+    bool is_free(std::size_t i) const {
+        return pages_in_use[i] == std::nullopt;
     }
+
+    Page& page_at_idx(uint32_t idx)   { return *pages_in_use[idx]; }
+    Page& page_at_addr(uint32_t addr) { return *pages_in_use[addr / MemoryManager::page_size]; }
 
     void allocate(std::size_t i, uint32_t pid, Memory&, PageType type = PageType::Code) {
         pages_in_use[i] = Page{pid, type};
