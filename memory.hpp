@@ -45,9 +45,45 @@ struct Memory {
         std::swap(in_memory[real_idx], swap[swap_idx - in_memory.size()]);
     }
 
+    void load_real_from_swap(std::size_t real_idx, std::size_t swap_idx) {
+        if (swap_idx < in_memory.size() || swap_idx >= size()) {
+            throw std::runtime_error("Swap index out of bounds");
+        }
+
+        if (real_idx >= size()) {
+            throw std::runtime_error("Real index out of bounds");
+        }
+
+        in_memory[real_idx] = swap[swap_idx - in_memory.size()];
+    }
+
+    void load_swap_from_real(std::size_t real_idx, std::size_t swap_idx) {
+        if (swap_idx < in_memory.size() || swap_idx >= size()) {
+            throw std::runtime_error("Swap index out of bounds");
+        }
+
+        if (real_idx >= size()) {
+            throw std::runtime_error("Real index out of bounds");
+        }
+
+        swap[swap_idx - in_memory.size()] = in_memory[real_idx];
+    }
+
     void switch_real_and_swap_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
         for (uint32_t i = 0; i < page_size; i++) {
             switch_real_and_swap(real_idx + i, swap_idx + i);
+        }
+    }
+
+    void load_real_from_swap_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
+        for (uint32_t i = 0; i < page_size; i++) {
+            load_real_from_swap(real_idx + i, swap_idx + i);
+        }
+    }
+
+    void load_swap_from_real_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
+        for (uint32_t i = 0; i < page_size; i++) {
+            load_swap_from_real(real_idx + i, swap_idx + i);
         }
     }
 };

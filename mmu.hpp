@@ -21,6 +21,9 @@ public:
 private:
     uint32_t size;
     std::function<uint32_t(uint32_t)> replace_virtual_page;
+    std::function<void(uint32_t)> on_read;
+    std::function<void(uint32_t)> on_write;
+    std::uint64_t page_faults = 0;
 
     MemoryArea code;
     MemoryArea global;
@@ -31,11 +34,15 @@ public:
 
     static constexpr uint16_t page_size = 256;
 
-    MemoryManager(Memory& memory, const std::vector<uint32_t>& pages, std::function<uint32_t(uint32_t)> replace_virt_page, uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
+    MemoryManager(Memory& memory, const std::vector<uint32_t>& pages, std::function<uint32_t(uint32_t)> replace_virt_page, 
+                  std::function<void(uint32_t)> on_read_f, std::function<void(uint32_t)> on_write_f, 
+                  uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
         : memory(memory)
         , page_table(pages)
         , size(this->page_table.size() * page_size)
         , replace_virtual_page(replace_virt_page)
+        , on_read(on_read_f)
+        , on_write(on_write_f)
         , code{ 0, code_limit }
         , global{ code_limit, code_limit + global_limit }
         , heap{ code_limit + global_limit, size - stack_limit }
@@ -90,6 +97,8 @@ public:
             if (!v) return std::unexpected(Error::OutOfMemory);
         }
 
+        on_read(page_table[page] / page_size);
+
         return *v;
     }
 
@@ -101,11 +110,12 @@ public:
 
         if (!memory.get().write_real_byte(page_table[page] + offset, byte)) {
             page_table[page] = replace_virtual_page(page_table[page]);
-            memory.get().write_real_byte(page_table[page] + offset, byte);
             if (!memory.get().write_real_byte(page_table[page] + offset, byte))
                 return std::unexpected(Error::OutOfMemory);
         }
         
+        on_write(page_table[page] / page_size);
+
         return {};
     }
 
@@ -147,14 +157,6 @@ public:
             bytes[i] = *byte;
         }
         return bytes;
-    }
-
-    // Translates in reverse order; finds the page that the code is in,
-    // then grabs the page absolute v_address and adds the offset to it.
-    uint32_t get_code_real_v_addr() {
-        uint32_t page = code.ptr >> 8;
-        uint32_t offset = code.ptr & 0xFF;
-        return page_table[page] + offset;
     }
 
     std::expected<void, Error> push_stack(uint32_t v_addr, uint32_t v) {

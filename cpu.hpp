@@ -154,10 +154,10 @@ private:
         return std::visit(overloads {
             [&](const Instruction::Input&)        { return true; },
             [&](const Instruction::Inputc&)       { return true; },
-            // [&](const Instruction::Printr&)       { return true; },
-            // [&](const Instruction::Printm&)       { return true; },
-            // [&](const Instruction::Printcm&)      { return true; },
-            // [&](const Instruction::Printcr&)      { return true; },
+            [&](const Instruction::Printr&)       { return true; },
+            [&](const Instruction::Printm&)       { return true; },
+            [&](const Instruction::Printcm&)      { return true; },
+            [&](const Instruction::Printcr&)      { return true; },
             [&](const auto&)                      { return false; },
         }, sum_type);
     }

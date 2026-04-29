@@ -13,7 +13,7 @@ int main(int argc, char* argv[]) {
         std::getline(std::cin, input_line);
         if (input_line != "") file_queue.push(input_line);
         while (!file_queue.empty()) {
-            if (!os.load_file_into_memory(file_queue.front())) break;
+            os.load_file_into_memory(file_queue.front());
             file_queue.pop();
         }
     };
@@ -29,6 +29,7 @@ int main(int argc, char* argv[]) {
         try_load();
     }
     
+    std::cout << "\nTotal page faults: " << os.page_faults() << "\n";
 
     return 0;
 }

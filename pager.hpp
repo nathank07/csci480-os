@@ -15,13 +15,20 @@ struct Page {
     PageType type = PageType::Code;
     // is_valid not needed because it's handled by the memory class
     bool is_dirty = false;
+    bool is_referenced = false;
 };
 
-struct PageManager {
-    std::vector<std::optional<Page>> pages_in_use;
-    std::queue<uint32_t> real_pages_queue;
+struct Frame {
+    uint32_t page_idx;
+};
 
-    PageManager(std::size_t num_pages)
+struct Pager {
+
+    std::vector<std::optional<Page>> pages_in_use;
+    std::vector<Frame> real_frames;
+    uint32_t clock_hand = 0;
+
+    Pager(std::size_t num_pages)
         : pages_in_use(num_pages + (num_pages * 2), std::nullopt) {}
 
     std::size_t size() const { return pages_in_use.size(); }
@@ -33,32 +40,26 @@ struct PageManager {
     void allocate(std::size_t i, uint32_t pid, Memory&, PageType type = PageType::Code) {
         pages_in_use[i] = Page{pid, type};
         if (i < size() / 3)
-            real_pages_queue.push(i);
+            real_frames.push_back(Frame{static_cast<uint32_t>(i)});
     }
 
     void free(std::size_t i) {
         pages_in_use[i] = std::nullopt;
     }
 
-    uint32_t next_free_page_idx() {
-        if (real_pages_queue.empty()) return 0;
-        uint32_t idx = real_pages_queue.front();
-        real_pages_queue.pop();
-        return idx;
-    }
-
     std::optional<MemoryManager> create_memory_manager(
         std::vector<std::array<uint8_t, 9>>& instructions,
         std::vector<std::pair<uint32_t, PageType>>& maybe_page_addrs,
         Memory& memory,
-        std::function<uint32_t(uint32_t)> replace_virtual_page
+        std::function<uint32_t(uint32_t)> replace_virtual_page,
+        std::function<void(uint32_t)> on_read,
+        std::function<void(uint32_t)> on_write
     )
     {
         uint32_t code_size = instructions.size() * 9;
         uint32_t code_pages = (code_size + 255) / 256;
-        uint32_t global_pages = 0; // these two not used because it's hard to
-        uint32_t heap_pages = 0;  // demonstrate swap usage, and the compiler/os doesnt support
-                                 // these two memory spaces
+        uint32_t global_pages = 4; 
+        uint32_t heap_pages = 8;  
         uint32_t stack_pages = 2;
         uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
 
@@ -90,8 +91,7 @@ struct PageManager {
         uint32_t stack_limit = stack_pages * 256;
 
         return MemoryManager(
-            memory, addrs,
-            replace_virtual_page,
+            memory, addrs, replace_virtual_page, on_read, on_write,
             code_limit, global_limit, stack_limit
         );
     }

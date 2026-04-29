@@ -1,11 +1,12 @@
 #pragma once
 
 #include "cpu.hpp"
+#include "faulthandler.hpp"
 #include "mmu.hpp"
 #include "memory.hpp"
 #include "pcb.hpp"
 #include "instructions.hpp"
-#include "pagemanager.hpp"
+#include "pager.hpp"
 #include "processmanager.hpp"
 #include <array>
 #include <cstdint>
@@ -16,17 +17,16 @@
 #include <regex>
 #include <iostream>
 #include <stack>
-#include <queue>
 
 class MidOS {
 
     Memory memory;
-    PageManager page_ids;
+    Pager page_ids;
     ProcessManager processes;
     uint8_t current_step_priority = 31;
     std::size_t current_step_process = 0;
     std::stack<std::function<void()>> priority_postpone_func;
-    uint32_t executing_pid = 0;
+    uint64_t page_faults_counter = 0;
 
 public:
 
@@ -66,26 +66,13 @@ public:
         }
 
         std::vector<std::pair<uint32_t, PageType>> maybe_page_addrs;
-        auto mmu = page_ids.create_memory_manager(instructions, maybe_page_addrs, memory, [&](uint32_t swap_addr) -> uint32_t {
-            uint32_t victim_idx = page_ids.next_free_page_idx();
 
-            uint32_t victim_real_addr = victim_idx * MemoryManager::page_size;
-            uint32_t victim_pid = page_ids.pages_in_use[victim_idx]->pid;
-
-            memory.switch_real_and_swap_pages(victim_real_addr, swap_addr, MemoryManager::page_size);
-            processes.change_pid_page_to(victim_pid, victim_real_addr, swap_addr);
-
-            uint32_t swap_idx = swap_addr / MemoryManager::page_size;
-            Page victim_page = *page_ids.pages_in_use[victim_idx];
-            Page incoming_page = *page_ids.pages_in_use[swap_idx];
-            page_ids.pages_in_use[swap_idx] = victim_page;
-            page_ids.pages_in_use[victim_idx] = incoming_page;
-
-            std::cout << "\033[31m" << "PF:" << victim_page.pid << "->" << incoming_page.pid << "\033[0m\n";
-
-            page_ids.real_pages_queue.push(victim_idx);
-            return victim_real_addr;
-        });
+        auto mmu = page_ids.create_memory_manager(
+            instructions, maybe_page_addrs, memory, FaultHandler::counter(
+            FaultHandler::Clock::handler(memory, processes, page_ids), page_faults_counter),
+            FaultHandler::Clock::reader(page_ids),
+            FaultHandler::Clock::writer(page_ids)
+        );
 
         if (!mmu) {
             std::cerr << "Out of memory (and swap) loading " << file_path << std::endl;
@@ -99,7 +86,6 @@ public:
             page_ids.allocate(addr / 256, *pid, memory, type);
         }
 
-        executing_pid = *pid;
         auto& pcb = processes.priority_map[15].back();
         for (auto& instr : instructions) {
             if (!pcb.mmu.write_instr(instr)) {
@@ -111,16 +97,6 @@ public:
 
         return true;
     }
-
-    // void dump_memory(std::ostream& os) const {
-    //     for (uint32_t i = 0; i < 256; ++i) {
-    //         if (i > 0 && i % 9 == 0)
-    //             os << '\n';
-    //         os << std::hex << std::setfill('0') << std::setw(2)
-    //            << static_cast<int>(memory[i]) << ' ';
-    //     }
-    // }
-
 
     void print_memory_map() {
         auto n = page_ids.size() / 3;  // real frames only
@@ -166,10 +142,16 @@ public:
             std::cout << "\n";
         };
 
-        std::cout << std::dec << "\n--- real memory ---\n";
+        std::cout
+          << ansi_for(PageType::Code) << "\nCode "
+          << ansi_for(PageType::Global) << " Global "
+          << ansi_for(PageType::Heap) << " Heap "
+          << ansi_for(PageType::Stack) << " Stack \n"
+          << "\033[0m\n";
+
         print_range(0, n);
 
-        std::cout << "--- swap ---\n";
+        std::cout << "\n";
         print_range(n, page_ids.size());
     }
 
@@ -199,7 +181,6 @@ public:
         }
 
         auto pid = process.cpu.get_pid();
-        executing_pid = pid;
         std::cout << std::dec << "Processing PID: " << pid << " <";
 
         auto quantum = 1000;
@@ -250,6 +231,10 @@ public:
         while (step_process(input)) {
             print_memory_map();
         }
+    }
+
+    uint64_t page_faults() {
+        return page_faults_counter;
     }
 
 };

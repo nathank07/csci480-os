@@ -1,4 +1,6 @@
-#include "pagemanager.hpp"
+#pragma once
+
+#include "pager.hpp"
 #include "pcb.hpp"
 #include <cassert>
 #include <algorithm>
@@ -8,7 +10,7 @@ struct ProcessManager {
     std::array<std::vector<PCB>, 32> priority_map;
     std::set<uint32_t> pids_in_use;
 
-    void kill_process(uint32_t pid, PageManager& page_manager) {
+    void kill_process(uint32_t pid, Pager& pager) {
 
         std::cout << std::dec << "Killing pid: " << pid << "\n";
 
@@ -19,7 +21,7 @@ struct ProcessManager {
 
             if (it != vec.end()) {
                 for (auto addr : it->mmu.pages_used()) {
-                    page_manager.free(addr);
+                    pager.free(addr);
                 }
                 vec.erase(it);
                 pids_in_use.erase(pid);
@@ -78,6 +80,10 @@ struct ProcessManager {
         return *lowest_pid;
     }
 
+    // Finds a PID, and replaces one of it's pages with another page. 
+    // This is a helper function meant to be passed to the MMU lambda,
+    // so that on a page fault, when a swap is preformed, the old pid
+    // doesn't accidentally share a page with the new swap performed.
     void change_pid_page_to(uint32_t pid, uint32_t replace_page_addr, uint32_t with_page_addr) {
         for (auto& vec : priority_map) {
             auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
