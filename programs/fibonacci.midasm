@@ -1,0 +1,3923 @@
+movr r3, r13
+addi r3, #-452
+addi r13, #-452
+movi r1, @S
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @c
+printcr r1
+movi r1, @k
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, #58
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, #49
+printcr r1
+movi r1, #49
+printcr r1
+movi r1, #50
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, #52
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @v
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @b
+printcr r1
+movi r1, @l
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @c
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @o
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, #49
+printcr r1
+movi r1, #48
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @g
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @o
+printcr r1
+movi r1, @u
+printcr r1
+movi r1, @p
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #46
+printcr r1
+movi r1, #10
+printcr r1
+movi r1, #10
+printcr r1
+pushr r10
+movi r10, #0
+addi r3, #140
+movrm r3, r10
+addi r3, #-140
+popr r10
+addi r3, #140
+movmr r1, r3
+addi r3, #-140
+pushr r1
+cmpi r1, #10
+popr r1
+jgti #33399
+jei #33390
+jmpi #9
+addi r3, #140
+movmr r1, r3
+addi r3, #-140
+addi r3, #256
+movrm r3, r1
+addi r3, #-256
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #1
+addi r3, #396
+movrm r3, r2
+addi r3, #-396
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #2
+addi r3, #440
+movrm r3, r2
+addi r3, #-440
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #3
+addi r3, #220
+movrm r3, r2
+addi r3, #-220
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #4
+addi r3, #280
+movrm r3, r2
+addi r3, #-280
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #5
+addi r3, #296
+movrm r3, r2
+addi r3, #-296
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #6
+addi r3, #180
+movrm r3, r2
+addi r3, #-180
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #7
+addi r3, #236
+movrm r3, r2
+addi r3, #-236
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #8
+addi r3, #276
+movrm r3, r2
+addi r3, #-276
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #9
+addi r3, #300
+movrm r3, r2
+addi r3, #-300
+addi r3, #256
+movmr r2, r3
+addi r3, #-256
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #308
+movrm r3, r2
+addi r3, #-308
+addi r3, #396
+movmr r2, r3
+addi r3, #-396
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #232
+movrm r3, r2
+addi r3, #-232
+addi r3, #440
+movmr r2, r3
+addi r3, #-440
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #208
+movrm r3, r2
+addi r3, #-208
+addi r3, #220
+movmr r2, r3
+addi r3, #-220
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #172
+movrm r3, r2
+addi r3, #-172
+addi r3, #280
+movmr r2, r3
+addi r3, #-280
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #148
+movrm r3, r2
+addi r3, #-148
+addi r3, #296
+movmr r2, r3
+addi r3, #-296
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #420
+movrm r3, r2
+addi r3, #-420
+addi r3, #180
+movmr r2, r3
+addi r3, #-180
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #156
+movrm r3, r2
+addi r3, #-156
+addi r3, #236
+movmr r2, r3
+addi r3, #-236
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #152
+movrm r3, r2
+addi r3, #-152
+addi r3, #276
+movmr r2, r3
+addi r3, #-276
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #176
+movrm r3, r2
+addi r3, #-176
+addi r3, #300
+movmr r2, r3
+addi r3, #-300
+movi r1, #2
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #260
+movrm r3, r2
+addi r3, #-260
+addi r3, #308
+movmr r2, r3
+addi r3, #-308
+addi r3, #256
+movmr r1, r3
+addi r3, #-256
+addr r2, r1
+addi r3, #224
+movrm r3, r2
+addi r3, #-224
+addi r3, #232
+movmr r2, r3
+addi r3, #-232
+addi r3, #396
+movmr r1, r3
+addi r3, #-396
+addr r2, r1
+addi r3, #136
+movrm r3, r2
+addi r3, #-136
+addi r3, #208
+movmr r2, r3
+addi r3, #-208
+addi r3, #440
+movmr r1, r3
+addi r3, #-440
+addr r2, r1
+addi r3, #316
+movrm r3, r2
+addi r3, #-316
+addi r3, #172
+movmr r2, r3
+addi r3, #-172
+addi r3, #220
+movmr r1, r3
+addi r3, #-220
+addr r2, r1
+addi r3, #128
+movrm r3, r2
+addi r3, #-128
+addi r3, #148
+movmr r2, r3
+addi r3, #-148
+addi r3, #280
+movmr r1, r3
+addi r3, #-280
+addr r2, r1
+addi r3, #124
+movrm r3, r2
+addi r3, #-124
+addi r3, #420
+movmr r2, r3
+addi r3, #-420
+addi r3, #296
+movmr r1, r3
+addi r3, #-296
+addr r2, r1
+addi r3, #240
+movrm r3, r2
+addi r3, #-240
+addi r3, #156
+movmr r2, r3
+addi r3, #-156
+addi r3, #180
+movmr r1, r3
+addi r3, #-180
+addr r2, r1
+addi r3, #132
+movrm r3, r2
+addi r3, #-132
+addi r3, #152
+movmr r2, r3
+addi r3, #-152
+addi r3, #236
+movmr r1, r3
+addi r3, #-236
+addr r2, r1
+addi r3, #360
+movrm r3, r2
+addi r3, #-360
+addi r3, #176
+movmr r2, r3
+addi r3, #-176
+addi r3, #276
+movmr r1, r3
+addi r3, #-276
+addr r2, r1
+addi r3, #168
+movrm r3, r2
+addi r3, #-168
+addi r3, #260
+movmr r2, r3
+addi r3, #-260
+addi r3, #300
+movmr r1, r3
+addi r3, #-300
+addr r2, r1
+addi r3, #320
+movrm r3, r2
+addi r3, #-320
+addi r3, #224
+movmr r2, r3
+addi r3, #-224
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #328
+movrm r3, r2
+addi r3, #-328
+addi r3, #136
+movmr r2, r3
+addi r3, #-136
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #248
+movrm r3, r2
+addi r3, #-248
+addi r3, #316
+movmr r2, r3
+addi r3, #-316
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #332
+movrm r3, r2
+addi r3, #-332
+addi r3, #128
+movmr r2, r3
+addi r3, #-128
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #188
+movrm r3, r2
+addi r3, #-188
+addi r3, #124
+movmr r2, r3
+addi r3, #-124
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #340
+movrm r3, r2
+addi r3, #-340
+addi r3, #240
+movmr r2, r3
+addi r3, #-240
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #264
+movrm r3, r2
+addi r3, #-264
+addi r3, #132
+movmr r2, r3
+addi r3, #-132
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #400
+movrm r3, r2
+addi r3, #-400
+addi r3, #360
+movmr r2, r3
+addi r3, #-360
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #344
+movrm r3, r2
+addi r3, #-344
+addi r3, #168
+movmr r2, r3
+addi r3, #-168
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #284
+movrm r3, r2
+addi r3, #-284
+addi r3, #320
+movmr r2, r3
+addi r3, #-320
+movi r1, #7
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #424
+movrm r3, r2
+addi r3, #-424
+addi r3, #328
+movmr r2, r3
+addi r3, #-328
+addi r3, #308
+movmr r1, r3
+addi r3, #-308
+addr r2, r1
+addi r3, #352
+movrm r3, r2
+addi r3, #-352
+addi r3, #248
+movmr r2, r3
+addi r3, #-248
+addi r3, #232
+movmr r1, r3
+addi r3, #-232
+addr r2, r1
+addi r3, #376
+movrm r3, r2
+addi r3, #-376
+addi r3, #332
+movmr r2, r3
+addi r3, #-332
+addi r3, #208
+movmr r1, r3
+addi r3, #-208
+addr r2, r1
+addi r3, #404
+movrm r3, r2
+addi r3, #-404
+addi r3, #188
+movmr r2, r3
+addi r3, #-188
+addi r3, #172
+movmr r1, r3
+addi r3, #-172
+addr r2, r1
+addi r3, #408
+movrm r3, r2
+addi r3, #-408
+addi r3, #340
+movmr r2, r3
+addi r3, #-340
+addi r3, #148
+movmr r1, r3
+addi r3, #-148
+addr r2, r1
+addi r3, #428
+movrm r3, r2
+addi r3, #-428
+addi r3, #264
+movmr r2, r3
+addi r3, #-264
+addi r3, #420
+movmr r1, r3
+addi r3, #-420
+addr r2, r1
+addi r3, #204
+movrm r3, r2
+addi r3, #-204
+addi r3, #400
+movmr r2, r3
+addi r3, #-400
+addi r3, #156
+movmr r1, r3
+addi r3, #-156
+addr r2, r1
+addi r3, #356
+movrm r3, r2
+addi r3, #-356
+addi r3, #344
+movmr r2, r3
+addi r3, #-344
+addi r3, #152
+movmr r1, r3
+addi r3, #-152
+addr r2, r1
+addi r3, #364
+movrm r3, r2
+addi r3, #-364
+addi r3, #284
+movmr r2, r3
+addi r3, #-284
+addi r3, #176
+movmr r1, r3
+addi r3, #-176
+addr r2, r1
+addi r3, #436
+movrm r3, r2
+addi r3, #-436
+addi r3, #424
+movmr r2, r3
+addi r3, #-424
+addi r3, #260
+movmr r1, r3
+addi r3, #-260
+addr r2, r1
+addi r3, #348
+movrm r3, r2
+addi r3, #-348
+addi r3, #352
+movmr r2, r3
+addi r3, #-352
+addi r3, #256
+movmr r1, r3
+addi r3, #-256
+addr r2, r1
+addi r3, #444
+movrm r3, r2
+addi r3, #-444
+addi r3, #376
+movmr r2, r3
+addi r3, #-376
+addi r3, #396
+movmr r1, r3
+addi r3, #-396
+addr r2, r1
+addi r3, #336
+movrm r3, r2
+addi r3, #-336
+addi r3, #404
+movmr r2, r3
+addi r3, #-404
+addi r3, #440
+movmr r1, r3
+addi r3, #-440
+addr r2, r1
+addi r3, #268
+movrm r3, r2
+addi r3, #-268
+addi r3, #408
+movmr r2, r3
+addi r3, #-408
+addi r3, #220
+movmr r1, r3
+addi r3, #-220
+addr r2, r1
+addi r3, #228
+movrm r3, r2
+addi r3, #-228
+addi r3, #428
+movmr r2, r3
+addi r3, #-428
+addi r3, #280
+movmr r1, r3
+addi r3, #-280
+addr r2, r1
+addi r3, #380
+movrm r3, r2
+addi r3, #-380
+addi r3, #204
+movmr r2, r3
+addi r3, #-204
+addi r3, #296
+movmr r1, r3
+addi r3, #-296
+addr r2, r1
+addi r3, #388
+movrm r3, r2
+addi r3, #-388
+addi r3, #356
+movmr r2, r3
+addi r3, #-356
+addi r3, #180
+movmr r1, r3
+addi r3, #-180
+addr r2, r1
+addi r3, #448
+movrm r3, r2
+addi r3, #-448
+addi r3, #364
+movmr r2, r3
+addi r3, #-364
+addi r3, #236
+movmr r1, r3
+addi r3, #-236
+addr r2, r1
+addi r3, #112
+movrm r3, r2
+addi r3, #-112
+addi r3, #436
+movmr r2, r3
+addi r3, #-436
+addi r3, #276
+movmr r1, r3
+addi r3, #-276
+addr r2, r1
+addi r3, #416
+movrm r3, r2
+addi r3, #-416
+addi r3, #348
+movmr r2, r3
+addi r3, #-348
+addi r3, #300
+movmr r1, r3
+addi r3, #-300
+addr r2, r1
+addi r3, #392
+movrm r3, r2
+addi r3, #-392
+addi r3, #444
+movmr r2, r3
+addi r3, #-444
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #108
+movrm r3, r2
+addi r3, #-108
+addi r3, #336
+movmr r2, r3
+addi r3, #-336
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #104
+movrm r3, r2
+addi r3, #-104
+addi r3, #268
+movmr r2, r3
+addi r3, #-268
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #200
+movrm r3, r2
+addi r3, #-200
+addi r3, #228
+movmr r2, r3
+addi r3, #-228
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #100
+movrm r3, r2
+addi r3, #-100
+addi r3, #380
+movmr r2, r3
+addi r3, #-380
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #120
+movrm r3, r2
+addi r3, #-120
+addi r3, #388
+movmr r2, r3
+addi r3, #-388
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #384
+movrm r3, r2
+addi r3, #-384
+addi r3, #448
+movmr r2, r3
+addi r3, #-448
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #92
+movrm r3, r2
+addi r3, #-92
+addi r3, #112
+movmr r2, r3
+addi r3, #-112
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #196
+movrm r3, r2
+addi r3, #-196
+addi r3, #416
+movmr r2, r3
+addi r3, #-416
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #88
+movrm r3, r2
+addi r3, #-88
+addi r3, #392
+movmr r2, r3
+addi r3, #-392
+movi r1, #11
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #96
+movrm r3, r2
+addi r3, #-96
+addi r3, #108
+movmr r2, r3
+addi r3, #-108
+addi r3, #224
+movmr r1, r3
+addi r3, #-224
+addr r2, r1
+addi r3, #292
+movrm r3, r2
+addi r3, #-292
+addi r3, #104
+movmr r2, r3
+addi r3, #-104
+addi r3, #136
+movmr r1, r3
+addi r3, #-136
+addr r2, r1
+addi r3, #252
+movrm r3, r2
+addi r3, #-252
+addi r3, #200
+movmr r2, r3
+addi r3, #-200
+addi r3, #316
+movmr r1, r3
+addi r3, #-316
+addr r2, r1
+addi r3, #84
+movrm r3, r2
+addi r3, #-84
+addi r3, #100
+movmr r2, r3
+addi r3, #-100
+addi r3, #128
+movmr r1, r3
+addi r3, #-128
+addr r2, r1
+addi r3, #184
+movrm r3, r2
+addi r3, #-184
+addi r3, #120
+movmr r2, r3
+addi r3, #-120
+addi r3, #124
+movmr r1, r3
+addi r3, #-124
+addr r2, r1
+addi r3, #80
+movrm r3, r2
+addi r3, #-80
+addi r3, #384
+movmr r2, r3
+addi r3, #-384
+addi r3, #240
+movmr r1, r3
+addi r3, #-240
+addr r2, r1
+addi r3, #144
+movrm r3, r2
+addi r3, #-144
+addi r3, #92
+movmr r2, r3
+addi r3, #-92
+addi r3, #132
+movmr r1, r3
+addi r3, #-132
+addr r2, r1
+addi r3, #164
+movrm r3, r2
+addi r3, #-164
+addi r3, #196
+movmr r2, r3
+addi r3, #-196
+addi r3, #360
+movmr r1, r3
+addi r3, #-360
+addr r2, r1
+addi r3, #432
+movrm r3, r2
+addi r3, #-432
+addi r3, #88
+movmr r2, r3
+addi r3, #-88
+addi r3, #168
+movmr r1, r3
+addi r3, #-168
+addr r2, r1
+addi r3, #116
+movrm r3, r2
+addi r3, #-116
+addi r3, #96
+movmr r2, r3
+addi r3, #-96
+addi r3, #320
+movmr r1, r3
+addi r3, #-320
+addr r2, r1
+addi r3, #76
+movrm r3, r2
+addi r3, #-76
+addi r3, #292
+movmr r2, r3
+addi r3, #-292
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #64
+movrm r3, r2
+addi r3, #-64
+addi r3, #252
+movmr r2, r3
+addi r3, #-252
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #60
+movrm r3, r2
+addi r3, #-60
+addi r3, #84
+movmr r2, r3
+addi r3, #-84
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #72
+movrm r3, r2
+addi r3, #-72
+addi r3, #184
+movmr r2, r3
+addi r3, #-184
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #56
+movrm r3, r2
+addi r3, #-56
+addi r3, #80
+movmr r2, r3
+addi r3, #-80
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #52
+movrm r3, r2
+addi r3, #-52
+addi r3, #144
+movmr r2, r3
+addi r3, #-144
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #48
+movrm r3, r2
+addi r3, #-48
+addi r3, #164
+movmr r2, r3
+addi r3, #-164
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #44
+movrm r3, r2
+addi r3, #-44
+addi r3, #432
+movmr r2, r3
+addi r3, #-432
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #272
+movrm r3, r2
+addi r3, #-272
+addi r3, #116
+movmr r2, r3
+addi r3, #-116
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #68
+movrm r3, r2
+addi r3, #-68
+addi r3, #76
+movmr r2, r3
+addi r3, #-76
+movi r1, #3
+pushr r1
+pushr r8
+pushr r9
+pushr r10
+movi r9, #0
+movi r10, #0
+cmpr r1, r9
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r10
+pushr r1
+cmpi r1, #0
+popr r1
+jlti #45
+jei #36
+addr r9, r2
+addi r1, #-1
+jmpi #-63
+cmpi r10, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r9
+movr r9, r10
+popr r10
+movr r2, r9
+popr r10
+popr r9
+popr r8
+popr r1
+addi r3, #372
+movrm r3, r2
+addi r3, #-372
+addi r3, #64
+movmr r2, r3
+addi r3, #-64
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #324
+movrm r3, r2
+addi r3, #-324
+addi r3, #60
+movmr r2, r3
+addi r3, #-60
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #40
+movrm r3, r2
+addi r3, #-40
+addi r3, #72
+movmr r2, r3
+addi r3, #-72
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #244
+movrm r3, r2
+addi r3, #-244
+addi r3, #56
+movmr r2, r3
+addi r3, #-56
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #412
+movrm r3, r2
+addi r3, #-412
+addi r3, #52
+movmr r2, r3
+addi r3, #-52
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #36
+movrm r3, r2
+addi r3, #-36
+addi r3, #48
+movmr r2, r3
+addi r3, #-48
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #304
+movrm r3, r2
+addi r3, #-304
+addi r3, #44
+movmr r2, r3
+addi r3, #-44
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #192
+movrm r3, r2
+addi r3, #-192
+addi r3, #272
+movmr r2, r3
+addi r3, #-272
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #288
+movrm r3, r2
+addi r3, #-288
+addi r3, #68
+movmr r2, r3
+addi r3, #-68
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #32
+movrm r3, r2
+addi r3, #-32
+addi r3, #372
+movmr r2, r3
+addi r3, #-372
+movi r1, #13
+pushr r8
+pushr r9
+pushr r10
+movi r8, #0
+movi r9, #0
+movi r10, #0
+cmpi r2, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+incr r8
+cmpi r1, #0
+jgti #63
+pushr r10
+cmpr r10, r10
+cmpr r10, r1
+movr r1, r10
+popr r10
+incr r9
+cmpr r2, r1
+incr r10
+cmpi r2, #0
+jgti #-27
+cmpi r2, #0
+jei #27
+addi r10, #-1
+addr r2, r1
+pushr r8
+cmpr r8, r9
+popr r8
+jei #54
+pushr r9
+cmpr r9, r9
+cmpr r9, r10
+movr r10, r9
+popr r9
+cmpi r8, #0
+jei #54
+pushr r10
+cmpr r10, r10
+cmpr r10, r2
+movr r2, r10
+popr r10
+movr r1, r2
+movr r2, r10
+popr r10
+popr r9
+popr r8
+movr r2, r1
+addi r3, #28
+movrm r3, r2
+addi r3, #-28
+addi r3, #256
+movmr r2, r3
+addi r3, #-256
+addi r3, #396
+movmr r1, r3
+addi r3, #-396
+addr r2, r1
+movr r4, r2
+addi r3, #440
+movmr r2, r3
+addi r3, #-440
+addi r3, #220
+movmr r1, r3
+addi r3, #-220
+addr r2, r1
+addr r4, r2
+addi r3, #280
+movmr r2, r3
+addi r3, #-280
+addi r3, #296
+movmr r1, r3
+addi r3, #-296
+addr r2, r1
+movr r5, r2
+addi r3, #180
+movmr r2, r3
+addi r3, #-180
+addi r3, #236
+movmr r1, r3
+addi r3, #-236
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #276
+movmr r2, r3
+addi r3, #-276
+addi r3, #300
+movmr r1, r3
+addi r3, #-300
+addr r2, r1
+addr r4, r2
+addi r3, #20
+movrm r3, r4
+addi r3, #-20
+addi r3, #308
+movmr r2, r3
+addi r3, #-308
+addi r3, #232
+movmr r1, r3
+addi r3, #-232
+addr r2, r1
+movr r4, r2
+addi r3, #208
+movmr r2, r3
+addi r3, #-208
+addi r3, #172
+movmr r1, r3
+addi r3, #-172
+addr r2, r1
+addr r4, r2
+addi r3, #148
+movmr r2, r3
+addi r3, #-148
+addi r3, #420
+movmr r1, r3
+addi r3, #-420
+addr r2, r1
+movr r5, r2
+addi r3, #156
+movmr r2, r3
+addi r3, #-156
+addi r3, #152
+movmr r1, r3
+addi r3, #-152
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #176
+movmr r2, r3
+addi r3, #-176
+addi r3, #260
+movmr r1, r3
+addi r3, #-260
+addr r2, r1
+addr r4, r2
+addi r3, #160
+movrm r3, r4
+addi r3, #-160
+addi r3, #224
+movmr r2, r3
+addi r3, #-224
+addi r3, #136
+movmr r1, r3
+addi r3, #-136
+addr r2, r1
+movr r4, r2
+addi r3, #316
+movmr r2, r3
+addi r3, #-316
+addi r3, #128
+movmr r1, r3
+addi r3, #-128
+addr r2, r1
+addr r4, r2
+addi r3, #124
+movmr r2, r3
+addi r3, #-124
+addi r3, #240
+movmr r1, r3
+addi r3, #-240
+addr r2, r1
+movr r5, r2
+addi r3, #132
+movmr r2, r3
+addi r3, #-132
+addi r3, #360
+movmr r1, r3
+addi r3, #-360
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #168
+movmr r2, r3
+addi r3, #-168
+addi r3, #320
+movmr r1, r3
+addi r3, #-320
+addr r2, r1
+addr r4, r2
+addi r3, #16
+movrm r3, r4
+addi r3, #-16
+addi r3, #328
+movmr r2, r3
+addi r3, #-328
+addi r3, #248
+movmr r1, r3
+addi r3, #-248
+addr r2, r1
+movr r4, r2
+addi r3, #332
+movmr r2, r3
+addi r3, #-332
+addi r3, #188
+movmr r1, r3
+addi r3, #-188
+addr r2, r1
+addr r4, r2
+addi r3, #340
+movmr r2, r3
+addi r3, #-340
+addi r3, #264
+movmr r1, r3
+addi r3, #-264
+addr r2, r1
+movr r5, r2
+addi r3, #400
+movmr r2, r3
+addi r3, #-400
+addi r3, #344
+movmr r1, r3
+addi r3, #-344
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #284
+movmr r2, r3
+addi r3, #-284
+addi r3, #424
+movmr r1, r3
+addi r3, #-424
+addr r2, r1
+addr r4, r2
+addi r3, #12
+movrm r3, r4
+addi r3, #-12
+addi r3, #352
+movmr r2, r3
+addi r3, #-352
+addi r3, #376
+movmr r1, r3
+addi r3, #-376
+addr r2, r1
+movr r4, r2
+addi r3, #404
+movmr r2, r3
+addi r3, #-404
+addi r3, #408
+movmr r1, r3
+addi r3, #-408
+addr r2, r1
+addr r4, r2
+addi r3, #428
+movmr r2, r3
+addi r3, #-428
+addi r3, #204
+movmr r1, r3
+addi r3, #-204
+addr r2, r1
+movr r5, r2
+addi r3, #356
+movmr r2, r3
+addi r3, #-356
+addi r3, #364
+movmr r1, r3
+addi r3, #-364
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #436
+movmr r2, r3
+addi r3, #-436
+addi r3, #348
+movmr r1, r3
+addi r3, #-348
+addr r2, r1
+addr r4, r2
+addi r3, #312
+movrm r3, r4
+addi r3, #-312
+addi r3, #444
+movmr r2, r3
+addi r3, #-444
+addi r3, #336
+movmr r1, r3
+addi r3, #-336
+addr r2, r1
+movr r4, r2
+addi r3, #268
+movmr r2, r3
+addi r3, #-268
+addi r3, #228
+movmr r1, r3
+addi r3, #-228
+addr r2, r1
+addr r4, r2
+addi r3, #380
+movmr r2, r3
+addi r3, #-380
+addi r3, #388
+movmr r1, r3
+addi r3, #-388
+addr r2, r1
+movr r5, r2
+addi r3, #448
+movmr r2, r3
+addi r3, #-448
+addi r3, #112
+movmr r1, r3
+addi r3, #-112
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #416
+movmr r2, r3
+addi r3, #-416
+addi r3, #392
+movmr r1, r3
+addi r3, #-392
+addr r2, r1
+addr r4, r2
+addi r3, #216
+movrm r3, r4
+addi r3, #-216
+addi r3, #108
+movmr r2, r3
+addi r3, #-108
+addi r3, #104
+movmr r1, r3
+addi r3, #-104
+addr r2, r1
+movr r4, r2
+addi r3, #200
+movmr r2, r3
+addi r3, #-200
+addi r3, #100
+movmr r1, r3
+addi r3, #-100
+addr r2, r1
+addr r4, r2
+addi r3, #120
+movmr r2, r3
+addi r3, #-120
+addi r3, #384
+movmr r1, r3
+addi r3, #-384
+addr r2, r1
+movr r5, r2
+addi r3, #92
+movmr r2, r3
+addi r3, #-92
+addi r3, #196
+movmr r1, r3
+addi r3, #-196
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #88
+movmr r2, r3
+addi r3, #-88
+addi r3, #96
+movmr r1, r3
+addi r3, #-96
+addr r2, r1
+addr r4, r2
+addi r3, #8
+movrm r3, r4
+addi r3, #-8
+addi r3, #292
+movmr r2, r3
+addi r3, #-292
+addi r3, #252
+movmr r1, r3
+addi r3, #-252
+addr r2, r1
+movr r4, r2
+addi r3, #84
+movmr r2, r3
+addi r3, #-84
+addi r3, #184
+movmr r1, r3
+addi r3, #-184
+addr r2, r1
+addr r4, r2
+addi r3, #80
+movmr r2, r3
+addi r3, #-80
+addi r3, #144
+movmr r1, r3
+addi r3, #-144
+addr r2, r1
+movr r5, r2
+addi r3, #164
+movmr r2, r3
+addi r3, #-164
+addi r3, #432
+movmr r1, r3
+addi r3, #-432
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #116
+movmr r2, r3
+addi r3, #-116
+addi r3, #76
+movmr r1, r3
+addi r3, #-76
+addr r2, r1
+addr r4, r2
+addi r3, #212
+movrm r3, r4
+addi r3, #-212
+addi r3, #64
+movmr r2, r3
+addi r3, #-64
+addi r3, #60
+movmr r1, r3
+addi r3, #-60
+addr r2, r1
+movr r4, r2
+addi r3, #72
+movmr r2, r3
+addi r3, #-72
+addi r3, #56
+movmr r1, r3
+addi r3, #-56
+addr r2, r1
+addr r4, r2
+addi r3, #52
+movmr r2, r3
+addi r3, #-52
+addi r3, #48
+movmr r1, r3
+addi r3, #-48
+addr r2, r1
+movr r5, r2
+addi r3, #44
+movmr r2, r3
+addi r3, #-44
+addi r3, #272
+movmr r1, r3
+addi r3, #-272
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #68
+movmr r2, r3
+addi r3, #-68
+addi r3, #372
+movmr r1, r3
+addi r3, #-372
+addr r2, r1
+addr r4, r2
+addi r3, #368
+movrm r3, r4
+addi r3, #-368
+addi r3, #324
+movmr r2, r3
+addi r3, #-324
+addi r3, #40
+movmr r1, r3
+addi r3, #-40
+addr r2, r1
+movr r4, r2
+addi r3, #244
+movmr r2, r3
+addi r3, #-244
+addi r3, #412
+movmr r1, r3
+addi r3, #-412
+addr r2, r1
+addr r4, r2
+addi r3, #36
+movmr r2, r3
+addi r3, #-36
+addi r3, #304
+movmr r1, r3
+addi r3, #-304
+addr r2, r1
+movr r5, r2
+addi r3, #192
+movmr r2, r3
+addi r3, #-192
+addi r3, #288
+movmr r1, r3
+addi r3, #-288
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #32
+movmr r2, r3
+addi r3, #-32
+addi r3, #28
+movmr r1, r3
+addi r3, #-28
+addr r2, r1
+addr r4, r2
+addi r3, #4
+movrm r3, r4
+addi r3, #-4
+addi r3, #20
+movmr r2, r3
+addi r3, #-20
+addi r3, #160
+movmr r1, r3
+addi r3, #-160
+addr r2, r1
+movr r4, r2
+addi r3, #16
+movmr r2, r3
+addi r3, #-16
+addi r3, #12
+movmr r1, r3
+addi r3, #-12
+addr r2, r1
+addr r4, r2
+addi r3, #312
+movmr r2, r3
+addi r3, #-312
+addi r3, #216
+movmr r1, r3
+addi r3, #-216
+addr r2, r1
+movr r5, r2
+addi r3, #8
+movmr r2, r3
+addi r3, #-8
+addi r3, #212
+movmr r1, r3
+addi r3, #-212
+addr r2, r1
+addr r5, r2
+addr r4, r5
+addi r3, #368
+movmr r2, r3
+addi r3, #-368
+addi r3, #4
+movmr r1, r3
+addi r3, #-4
+addr r2, r1
+addr r4, r2
+addi r3, #0
+movrm r3, r4
+addi r3, #0
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #1
+addi r3, #24
+movrm r3, r2
+addi r3, #-24
+movi r1, @I
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @o
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, #32
+printcr r1
+addi r3, #24
+movmr r1, r3
+addi r3, #-24
+printr r1
+movi r1, #58
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #20
+movmr r1, r3
+addi r3, #-20
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @b
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #160
+movmr r1, r3
+addi r3, #-160
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @c
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #16
+movmr r1, r3
+addi r3, #-16
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @d
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #12
+movmr r1, r3
+addi r3, #-12
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #312
+movmr r1, r3
+addi r3, #-312
+printr r1
+movi r1, #32
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @f
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #216
+movmr r1, r3
+addi r3, #-216
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @g
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #8
+movmr r1, r3
+addi r3, #-8
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @h
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #212
+movmr r1, r3
+addi r3, #-212
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @j
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #368
+movmr r1, r3
+addi r3, #-368
+printr r1
+movi r1, #32
+printcr r1
+movi r1, @k
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #4
+movmr r1, r3
+addi r3, #-4
+printr r1
+movi r1, #32
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @g
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, @d
+printcr r1
+movi r1, #61
+printcr r1
+addi r3, #0
+movmr r1, r3
+addi r3, #0
+printr r1
+movi r1, #10
+printcr r1
+addi r3, #140
+movmr r2, r3
+addi r3, #-140
+addi r2, #1
+addi r3, #140
+movrm r3, r2
+addi r3, #-140
+jmpi #-33444
+movi r1, #10
+printcr r1
+movi r1, @D
+printcr r1
+movi r1, @o
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, #46
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @A
+printcr r1
+movi r1, @l
+printcr r1
+movi r1, @l
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, #49
+printcr r1
+movi r1, #49
+printcr r1
+movi r1, #50
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @n
+printcr r1
+movi r1, @t
+printcr r1
+movi r1, #52
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @v
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @a
+printcr r1
+movi r1, @b
+printcr r1
+movi r1, @l
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, #32
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @x
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @r
+printcr r1
+movi r1, @c
+printcr r1
+movi r1, @i
+printcr r1
+movi r1, @s
+printcr r1
+movi r1, @e
+printcr r1
+movi r1, @d
+printcr r1
+movi r1, #46
+printcr r1
+movi r1, #10
+printcr r1
+exit

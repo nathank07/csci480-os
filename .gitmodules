@@ -1,0 +1,3 @@
+[submodule "compiler"]
+	path = compiler
+	url = https://github.com/nathank07/csci490d-compilers

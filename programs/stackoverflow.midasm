@@ -1,0 +1,7 @@
+movr r3, r13
+addi r3, #0
+addi r13, #0
+jmpi #9
+pushr r3
+jmpi #-27
+exit

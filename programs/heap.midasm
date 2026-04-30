@@ -1,0 +1,33 @@
+; Expected output: 7777
+; If printr does not add spaces/newlines, the two prints run together.
+
+; first allocation
+movi r1, #4
+alloc r1, r2
+freememory r2
+
+; second allocation should reuse the freed page
+movi r1, #4
+alloc r1, r3
+
+; store/read/print 77 from second allocation
+movi r4, #77
+movrm r3, r4
+movmr r5, r3
+printr r5
+
+; third allocation should be multiple pages
+movi r8, #1000
+alloc r8, r9
+
+; store/read/print 77 from third allocation
+movi r10, #77
+movrm r9, r10
+movmr r6, r9
+printr r6
+
+; free live heap allocations
+freememory r3
+freememory r9
+
+exit
