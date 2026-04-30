@@ -16,7 +16,7 @@ int main(int argc, char* argv[]) {
     for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
         if      (arg == "-m"  && i + 1 < argc) mem_size     = std::stoul(argv[++i]);
-        else if (arg == "-of"  && i + 1 < argc) offset_bits    = std::stoul(argv[++i]);
+        else if (arg == "-of"  && i + 1 < argc) offset_bits = std::stoul(argv[++i]);
         else if (arg == "-gp" && i + 1 < argc) global_pages = std::stoul(argv[++i]);
         else if (arg == "-hp" && i + 1 < argc) heap_pages   = std::stoul(argv[++i]);
         else if (arg == "-sp" && i + 1 < argc) stack_pages  = std::stoul(argv[++i]);

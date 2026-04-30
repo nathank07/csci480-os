@@ -46,7 +46,9 @@ public:
     {
         assert(offset_bits >= 1 && offset_bits <= 31 && "offset_bits must be within the bounds of a 32 bit number");
         assert((1u << offset_bits) <= mem_size && "page size cannot exceed total memory size");
-        // PIDs output directly to /pids so that output is easier to read
+        // PIDs output directly to /pids so that output is easier to read.
+        // Clean it out because there might be some from the last run, and
+        // append is being used
         std::filesystem::remove_all("pids");
         std::filesystem::create_directory("pids");
     }
