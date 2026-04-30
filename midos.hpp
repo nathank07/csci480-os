@@ -17,11 +17,14 @@
 #include <string>
 #include <regex>
 #include <iostream>
+#include <cassert>
 #include <stack>
 
 class MidOS {
 
     Memory memory;
+    // Pages are determined by their page bits - see mmu.hpp for more info
+    uint8_t page_bits;
     Pager page_ids;
     ProcessManager processes;
     uint8_t current_step_priority = 31;
@@ -34,17 +37,27 @@ class MidOS {
 
 public:
 
-    MidOS(uint32_t mem_size = 32768)
+    MidOS(uint32_t mem_size = 1 << 13, uint8_t page_bits = 8)
         : memory(mem_size)
-        , page_ids(mem_size / 256)
+        , page_bits(page_bits)
+        , page_ids(mem_size >> page_bits, page_bits)
     {
+        assert(page_bits >= 1 && page_bits <= 31 && "page_bits must be within the bounds of a 32 bit number");
+        assert((1u << page_bits) <= mem_size && "page size cannot exceed total memory size");
+        // PIDs output directly to /pids so that output is easier to read
         std::filesystem::remove_all("pids");
         std::filesystem::create_directory("pids");
     }
 
     std::size_t get_process_count() const { return processes.pids_in_use.size(); }
 
-    bool load_file_into_memory(const std::string& file_path) {
+    // Loads a file into memory, by utilizing the MMU to write code bytes into
+    // pages, and adds it as a valid process with an automatic priority of 15 
+    bool load_file_into_memory(const std::string& file_path, 
+                               uint32_t global_pages = 1, 
+                               uint32_t heap_pages = 8, 
+                               uint32_t stack_pages = 2) 
+    {
         std::ifstream file(file_path);
         if (!file.is_open()) {
             std::cerr << "Failed to open file: " << file_path << std::endl;
@@ -73,13 +86,16 @@ public:
             instructions.push_back(Instruction::to_bytes(*instr));
         }
 
+        // Create and populate page addresses so that we can add it to the pid
+        // list once it's allocated in memory
         std::vector<std::pair<uint32_t, PageType>> maybe_page_addrs;
 
         auto mmu = page_ids.create_memory_manager(
-            instructions, maybe_page_addrs, memory, FaultHandler::counter(
+            instructions, maybe_page_addrs, page_bits, memory, FaultHandler::counter(
             FaultHandler::Clock::handler(memory, processes, page_ids), page_faults_counter),
             FaultHandler::Clock::reader(page_ids),
-            FaultHandler::Clock::writer(page_ids)
+            FaultHandler::Clock::writer(page_ids),
+            global_pages, heap_pages, stack_pages
         );
 
         if (!mmu) {
@@ -91,9 +107,11 @@ public:
         if (!pid) return false;
 
         for (auto& [addr, type] : maybe_page_addrs) {
-            page_ids.allocate(addr / 256, *pid, memory, type);
+            page_ids.allocate(addr / page_ids.page_size(), *pid, memory, type);
         }
 
+        // Pages are allocated in memory already, but the actual code blocks
+        // are not written yet, so have the OS write into it
         auto& pcb = processes.priority_map[15].back();
         for (auto& instr : instructions) {
             if (!pcb.mmu.write_instr(instr)) {
@@ -114,13 +132,15 @@ public:
         for (auto& vec : processes.priority_map) {
             for (auto& pcb : vec) {
                 for (uint32_t phys : pcb.mmu.page_table) {
-                    uint32_t frame = phys / MemoryManager::page_size;
+                    uint32_t frame = phys / pcb.mmu.page_size();
                     if (frame < frame_owner.size())
                         frame_owner[frame] = pcb.cpu.get_pid();
                 }
             }
         }
 
+        // Color each page with ANSI colors so it's easier to see what
+        // exactly is getting swapped
         auto ansi_for = [](PageType t) -> const char* {
             switch (t) {
                 case PageType::Code:   return "\033[38;5;220m"; // golden yellow
@@ -131,6 +151,7 @@ public:
             return "\033[0m";
         };
 
+        // Uses 0-9, and letter numbering to differentiate pages
         auto print_range = [&](std::size_t from, std::size_t to) {
             for (std::size_t i = from; i < to; i++) {
                 auto& owner = frame_owner[i];
@@ -150,6 +171,7 @@ public:
             std::cout << "\n";
         };
 
+        // Print header of what each color is so it's easier to read
         std::cout
           << ansi_for(PageType::Code) << "\nCode "
           << ansi_for(PageType::Global) << " Global "
@@ -158,13 +180,16 @@ public:
           << "\033[0m\n";
 
         print_range(0, n);
-
         std::cout << "\n";
         print_range(n, page_ids.size());
     }
 
     bool step_process(std::istream& input = std::cin) {
 
+        // Clean up any terminated processes BEFORE doing any steps on the current priority
+        // because otherwise, if we kill processes while it's still running, the looping
+        // index will point to the wrong process or something that doesn't exist. 
+        // Killed processes are added by adding any killed processes into the stack. 
         while (processes.priority_map[current_step_priority].empty() ||
             current_step_process >= processes.priority_map[current_step_priority].size()) {
 
@@ -175,6 +200,7 @@ public:
 
             if(processes.pids_in_use.size() == 0) return false;
 
+            // Round robin scheduling, keep looping until one non-empty process is found
             current_step_priority = (current_step_priority == 0) ? 31 : current_step_priority - 1;
             current_step_process = 0;
         }
@@ -191,8 +217,13 @@ public:
         auto pid = process.cpu.get_pid();
         std::cout << std::dec << "Processing PID: " << pid << " <";
 
+        // Output into pids/, and update any counters relating to consuming one
+        // quantum cycle. Inbetween the square brackets will be page faults
         std::ofstream pid_out("pids/" + std::to_string(pid), std::ios::app);
 
+        // Calculate ticks, because it might context switch early due to
+        // termination, or IO switch. Therefore you should only count
+        // ticks that actually happened rather than consuming a whole quantum cycle
         auto ticks_begin = process.cpu.get_ticks();
         auto execution = process.cpu.execute(process.mmu, quantum, input, pid_out);
         auto total_ticks = process.cpu.get_ticks() - ticks_begin;
@@ -224,6 +255,7 @@ public:
             }
         }
 
+        // Processes can change their own priority through the ISA
         if (execution->new_priority) {
             auto pcb_copy = process;
             auto priority = *(execution->new_priority);

@@ -12,7 +12,7 @@ struct ProcessManager {
 
     void kill_process(uint32_t pid, Pager& pager) {
 
-        std::cout << std::dec << "Killing pid: " << pid << "\n";
+        std::cout << std::dec << "Killing PID: " << pid << "\n";
 
         for (auto& vec : priority_map) {
             auto it = std::find_if(vec.begin(), vec.end(), [pid](const PCB& p) {
@@ -73,7 +73,9 @@ struct ProcessManager {
 
         if (!lowest_pid) return {};
 
-        std::cout << std::dec << "Added pid: " << *lowest_pid << "\n";
+        std::cout << std::dec 
+            << "Added priority " << std::to_string(priority) 
+            << " PID: " << *lowest_pid << "\n";
 
         pids_in_use.insert(*lowest_pid);
         priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));

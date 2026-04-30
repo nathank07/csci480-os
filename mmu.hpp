@@ -9,44 +9,34 @@
 #include <vector>
 
 class MemoryManager {
-
-    struct MemoryArea {
-        uint32_t ptr;
-        uint32_t limit;
-    };
-
+    // Each memory manager can be linked to all one memory
+    // so that PCB can have a multitude of memory managers
     std::reference_wrapper<Memory> memory;
 public:
     mutable std::vector<uint32_t> page_table;
 private:
+    uint8_t  page_bits;
+    uint32_t page_mask;
     uint32_t size;
+    uint32_t code_ptr = 0;
     std::function<uint32_t(uint32_t)> replace_virtual_page;
     std::function<void(uint32_t)> on_read;
     std::function<void(uint32_t)> on_write;
     std::uint64_t page_faults = 0;
 
-    MemoryArea code;
-    MemoryArea global;
-    MemoryArea heap;
-    MemoryArea stack;
-
 public:
 
-    static constexpr uint16_t page_size = 256;
-
-    MemoryManager(Memory& memory, const std::vector<uint32_t>& pages, std::function<uint32_t(uint32_t)> replace_virt_page, 
-                  std::function<void(uint32_t)> on_read_f, std::function<void(uint32_t)> on_write_f, 
-                  uint32_t code_limit = 4096, uint32_t global_limit = 4096, uint32_t stack_limit = 8192)
+    MemoryManager(Memory& memory, const std::vector<uint32_t>& pages, std::function<uint32_t(uint32_t)> replace_virt_page,
+                  std::function<void(uint32_t)> on_read_f, std::function<void(uint32_t)> on_write_f,
+                  uint8_t page_bits = 8)
         : memory(memory)
         , page_table(pages)
-        , size(this->page_table.size() * page_size)
+        , page_bits(page_bits)
+        , page_mask((1u << page_bits) - 1)
+        , size(this->page_table.size() * (1u << page_bits))
         , replace_virtual_page(replace_virt_page)
         , on_read(on_read_f)
         , on_write(on_write_f)
-        , code{ 0, code_limit }
-        , global{ code_limit, code_limit + global_limit }
-        , heap{ code_limit + global_limit, size - stack_limit }
-        , stack{ size, size - stack_limit }
     {
 
     }
@@ -54,40 +44,40 @@ public:
     enum class Error {
         OutOfBounds,
         NoInstructionFound,
-        StackOverflow,
-        StackUnderflow,
         OutOfMemory
     };
 
     friend std::ostream& operator<<(std::ostream& os, Error e) {
         switch (e) {
-            case Error::OutOfBounds:         return os << "OutOfBounds";
-            case Error::NoInstructionFound:  return os << "NoInstructionFound";
-            case Error::StackOverflow:       return os << "StackOverflow";
-            case Error::StackUnderflow:      return os << "StackUnderflow";
-            case Error::OutOfMemory:         return os << "OutOfMemory";
+            case Error::OutOfBounds:        return os << "OutOfBounds";
+            case Error::NoInstructionFound: return os << "NoInstructionFound";
+            case Error::OutOfMemory:        return os << "OutOfMemory";
         }
         return os << "Unknown MemoryManager::Error";
     }
 
+    uint32_t page_size() const { 
+        return 1u << page_bits; 
+    }
+
     std::vector<uint32_t> pages_used() {
         std::vector<uint32_t> result = page_table;
-        std::transform(result.begin(), result.end(), result.begin(), [](auto p) { return p >> 8; });
+        std::transform(result.begin(), result.end(), result.begin(), [this](auto p) { return p >> page_bits; });
         return result;
     }
 
     std::expected<uint32_t, Error> get_byte_page(uint32_t v_addr) {
         if (v_addr >= size) return std::unexpected(Error::OutOfBounds);
-        uint32_t page = v_addr >> 8;
+        uint32_t page = v_addr >> page_bits;
         if (page >= page_table.size()) return std::unexpected(Error::OutOfBounds);
         return page_table[page];
     }
 
     std::expected<const uint8_t, Error> read_raw_byte(uint32_t v_addr) const {
         if (v_addr >= size) return std::unexpected(Error::OutOfBounds);
-        uint32_t page = v_addr >> 8;
+        uint32_t page = v_addr >> page_bits;
         if (page >= page_table.size()) return std::unexpected(Error::OutOfBounds);
-        uint32_t offset = v_addr & 0xFF;
+        uint32_t offset = v_addr & page_mask;
 
         auto v = memory.get().read_real_byte(page_table[page] + offset);
 
@@ -97,24 +87,24 @@ public:
             if (!v) return std::unexpected(Error::OutOfMemory);
         }
 
-        on_read(page_table[page] / page_size);
+        on_read(page_table[page] >> page_bits);
 
         return *v;
     }
 
     std::expected<void, Error> write_raw_byte(uint32_t v_addr, const uint8_t byte) {
         if (v_addr >= size) return std::unexpected(Error::OutOfBounds);
-        uint32_t page = v_addr >> 8;
+        uint32_t page = v_addr >> page_bits;
         if (page >= page_table.size()) return std::unexpected(Error::OutOfBounds);
-        uint32_t offset = v_addr & 0xFF;
+        uint32_t offset = v_addr & page_mask;
 
         if (!memory.get().write_real_byte(page_table[page] + offset, byte)) {
             page_table[page] = replace_virtual_page(page_table[page]);
             if (!memory.get().write_real_byte(page_table[page] + offset, byte))
                 return std::unexpected(Error::OutOfMemory);
         }
-        
-        on_write(page_table[page] / page_size);
+
+        on_write(page_table[page] >> page_bits);
 
         return {};
     }
@@ -142,11 +132,8 @@ public:
     }
 
     std::expected<void, Error> write_instr(const std::array<uint8_t, 9>& bytes) {
-        if (code.ptr + 9 > code.limit)
-            return std::unexpected(Error::OutOfBounds);
-
-        return write_raw(code.ptr, std::span<const uint8_t>(bytes.data(), 9))
-            .transform([&]() { code.ptr += 9; });
+        return write_raw(code_ptr, std::span<const uint8_t>(bytes.data(), 9))
+            .transform([&]() { code_ptr += 9; });
     }
 
     std::expected<std::array<uint8_t, 9>, Error> read_instr(uint32_t v_addr) {
@@ -160,18 +147,12 @@ public:
     }
 
     std::expected<void, Error> push_stack(uint32_t v_addr, uint32_t v) {
-        if (v_addr < stack.limit || v_addr + 4 > size)
-            return std::unexpected(Error::StackOverflow);
-
         return write_raw(v_addr,
             std::span<const uint8_t>
             (reinterpret_cast<const uint8_t*>(&v), 4));
     }
 
     std::expected<uint32_t, Error> pop_stack(uint32_t v_addr) {
-        if (v_addr >= size)
-            return std::unexpected(Error::StackUnderflow);
-
         return read_raw(v_addr, 4)
             .transform([](auto&& bytes){
                 uint32_t v;
@@ -180,7 +161,8 @@ public:
             });
     }
 
-    uint32_t sp_pos() {
+    // TODO: Fix issue with sp being at the wrong position
+    uint32_t sp_begin() {
         return size;
     }
 

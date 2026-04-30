@@ -19,21 +19,22 @@ private:
     // Also swaps the metadata of the pages themselves, so that they
     // are tracked and printed properly as the correct PID
     static SwappedPages swap_pages(Memory& memory, Pager& pager, uint32_t real_addr, uint32_t swap_addr) {
-        Page& real_page = *pager.pages_in_use[real_addr / MemoryManager::page_size];
-        Page& swap_page = *pager.pages_in_use[swap_addr / MemoryManager::page_size];
+        uint32_t ps = pager.page_size();
+        Page& real_page = *pager.pages_in_use[real_addr / ps];
+        Page& swap_page = *pager.pages_in_use[swap_addr / ps];
         if (real_page.is_dirty && swap_page.is_dirty) {
-            memory.switch_real_and_swap_pages(real_addr, swap_addr, MemoryManager::page_size);
+            memory.switch_real_and_swap_pages(real_addr, swap_addr, ps);
         } else if (real_page.is_dirty) {
-            memory.load_swap_from_real_pages(real_addr, swap_addr, MemoryManager::page_size);
+            memory.load_swap_from_real_pages(real_addr, swap_addr, ps);
         } else if (swap_page.is_dirty) {
-            memory.load_real_from_swap_pages(real_addr, swap_addr, MemoryManager::page_size);
+            memory.load_real_from_swap_pages(real_addr, swap_addr, ps);
         }
         std::swap(real_page, swap_page);
         return { real_page, swap_page };
     }
 
-    static auto get_addr(uint32_t idx) {
-        return idx * MemoryManager::page_size;
+    static auto get_addr(uint32_t idx, const Pager& pager) {
+        return idx * pager.page_size();
     }
 
     // Many implementations have the same reader and writer, with the only
@@ -88,7 +89,7 @@ public:
                 }
 
                 uint32_t victim_idx = pager.real_frames[pager.clock_hand].page_idx;
-                uint32_t victim_real_addr = get_addr(victim_idx);
+                uint32_t victim_real_addr = get_addr(victim_idx, pager);
 
                 auto [in_real, in_swap] = swap_pages(memory, pager, victim_real_addr, swap_addr);
                 processes.change_pid_page_to(in_swap.pid, victim_real_addr, swap_addr);
@@ -130,7 +131,7 @@ public:
                 pager.real_frames.erase(pager.real_frames.begin());
 
                 uint32_t victim_idx = victim_frame.page_idx;
-                uint32_t victim_real_addr = get_addr(victim_idx);
+                uint32_t victim_real_addr = get_addr(victim_idx, pager);
 
                 auto [in_real, in_swap] = swap_pages(memory, pager, victim_real_addr, swap_addr);
                 processes.change_pid_page_to(in_swap.pid, victim_real_addr, swap_addr);
