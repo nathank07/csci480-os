@@ -39,7 +39,7 @@ class MidOS {
 public:
 
     MidOS(uint32_t mem_size = 1 << 13, uint8_t offset_bits = 8, uint64_t quantum = 2)
-        : memory(mem_size)
+        : memory(mem_size) // Real memory PLUS swap, so 1 << 4 would be 16 + 32 size
         , offset_bits(offset_bits)
         , page_ids(mem_size >> offset_bits, offset_bits)
         , quantum(quantum)
