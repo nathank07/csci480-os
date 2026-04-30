@@ -8,8 +8,6 @@
 #include <string>
 #include <optional>
 #include <expected>
-#include <regex>
-
 
 namespace Instruction {
 
@@ -91,6 +89,8 @@ namespace Instruction {
     struct Inputc       { Register r;  }; 
     struct SetPriority  { Register r;  }; 
     struct SetPriorityI { Immediate i; }; 
+    struct Alloc        { Register r1; Register r2; };
+    struct FreeMemory   { Register r; };
 
     using ISumT = std::variant<
         Incr, Addi, Addr, Pushr, Pushi, Movi, Movr, 
@@ -98,7 +98,7 @@ namespace Instruction {
         Printcm, Jmp, Jmpi, Jmpa, Cmpi, Cmpr, Jlt, Jlti, 
         Jlta, Jgt, Jgti, Jgta, Je, Jei, Jea, Call, Callm, 
         Ret, Exit, Popr, Popm, Sleep, Input, Inputc, 
-        SetPriority, SetPriorityI
+        SetPriority, SetPriorityI, Alloc, FreeMemory
     >;
 
     enum class Opcode {
@@ -107,7 +107,7 @@ namespace Instruction {
         Printcm, Jmp, Jmpi, Jmpa, Cmpi, Cmpr, Jlt, Jlti, 
         Jlta, Jgt, Jgti, Jgta, Je, Jei, Jea, Call, Callm, 
         Ret, Exit, Popr, Popm, Sleep, Input, Inputc, 
-        SetPriority, SetPriorityI
+        SetPriority, SetPriorityI, Alloc, FreeMemory
     };
 
     inline std::optional<AbsoluteAddress> abs(std::string_view str) {

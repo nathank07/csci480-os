@@ -374,6 +374,14 @@ private:
     uint8_t set_priority(Register r) { return read_reg(r); }
     uint8_t set_priority_imm(Imm i) { return i.v; }
 
+    void alloc(Register r1, Register r2, MemoryManager& m) {
+        mut_reg(r2) = m.alloc_heap(read_reg(r1)).value_or(0);
+    }
+
+    void free_memory(Register r, MemoryManager& m) {
+        m.free_heap(read_reg(r));
+    }
+
 public:
 
     using Error = std::variant<Instruction::Error, MemoryManager::Error>;
@@ -449,6 +457,8 @@ public:
                 [&](Instruction::Exit&)      -> Res { return {}; },
                 [&](Instruction::SetPriority& i)  -> Res { new_priority = set_priority(i.r); return {}; },
                 [&](Instruction::SetPriorityI& i) -> Res { new_priority = set_priority_imm(i.i); return {}; },
+                [&](Instruction::Alloc& i)        -> Res { alloc(i.r1, i.r2, m); return {}; },
+                [&](Instruction::FreeMemory& i)   -> Res { free_memory(i.r, m); return {};},
             }, instr);
 
             ticks.v += 1;

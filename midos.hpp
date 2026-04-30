@@ -23,8 +23,8 @@
 class MidOS {
 
     Memory memory;
-    // Pages are determined by their page bits - see mmu.hpp for more info
-    uint8_t page_bits;
+    // Page sizes are determined by their offset bits - see mmu.hpp for more info
+    uint8_t offset_bits;
     Pager page_ids;
     ProcessManager processes;
     uint8_t current_step_priority = 31;
@@ -33,17 +33,18 @@ class MidOS {
     uint64_t page_faults_counter = 0;
     uint64_t quantum_consumed = 0;
     uint64_t context_switches_made = 0;
-    static constexpr uint64_t quantum = 1000;
+    uint64_t quantum;
 
 public:
 
-    MidOS(uint32_t mem_size = 1 << 13, uint8_t page_bits = 8)
+    MidOS(uint32_t mem_size = 1 << 13, uint8_t offset_bits = 8, uint64_t quantum = 2)
         : memory(mem_size)
-        , page_bits(page_bits)
-        , page_ids(mem_size >> page_bits, page_bits)
+        , offset_bits(offset_bits)
+        , page_ids(mem_size >> offset_bits, offset_bits)
+        , quantum(quantum)
     {
-        assert(page_bits >= 1 && page_bits <= 31 && "page_bits must be within the bounds of a 32 bit number");
-        assert((1u << page_bits) <= mem_size && "page size cannot exceed total memory size");
+        assert(offset_bits >= 1 && offset_bits <= 31 && "offset_bits must be within the bounds of a 32 bit number");
+        assert((1u << offset_bits) <= mem_size && "page size cannot exceed total memory size");
         // PIDs output directly to /pids so that output is easier to read
         std::filesystem::remove_all("pids");
         std::filesystem::create_directory("pids");
@@ -91,7 +92,7 @@ public:
         std::vector<std::pair<uint32_t, PageType>> maybe_page_addrs;
 
         auto mmu = page_ids.create_memory_manager(
-            instructions, maybe_page_addrs, page_bits, memory, FaultHandler::counter(
+            instructions, maybe_page_addrs, offset_bits, memory, FaultHandler::counter(
             FaultHandler::Clock::handler(memory, processes, page_ids), page_faults_counter),
             FaultHandler::Clock::reader(page_ids),
             FaultHandler::Clock::writer(page_ids),
@@ -144,8 +145,9 @@ public:
         auto ansi_for = [](PageType t) -> const char* {
             switch (t) {
                 case PageType::Code:   return "\033[38;5;220m"; // golden yellow
-                case PageType::Global: return "\033[32m"; // green
-                case PageType::Heap:   return "\033[34m"; // blue
+                case PageType::Global: return "\033[0;35m"; // purple
+                case PageType::EmptyHeap:       return "\033[34m"; // blue
+                case PageType::AllocatedHeap:   return "\033[0;32m"; // green
                 case PageType::Stack:  return "\033[38;5;208m"; // orange
             }
             return "\033[0m";
@@ -175,7 +177,8 @@ public:
         std::cout
           << ansi_for(PageType::Code) << "\nCode "
           << ansi_for(PageType::Global) << " Global "
-          << ansi_for(PageType::Heap) << " Heap "
+          << ansi_for(PageType::EmptyHeap) << " Empty Heap "
+          << ansi_for(PageType::AllocatedHeap) << " Allocated Heap "
           << ansi_for(PageType::Stack) << " Stack \n"
           << "\033[0m\n";
 

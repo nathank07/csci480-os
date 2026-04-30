@@ -1,4 +1,5 @@
 #include "instructions.hpp"
+#include <regex>
 
 std::optional<Instruction::ISumT> Instruction::parse_string(const std::string& str) {
     // https://regexr.com/8j8jj
@@ -58,6 +59,8 @@ std::optional<Instruction::ISumT> Instruction::parse_string(const std::string& s
     if (op == "inputc")         { return lift<Inputc>(reg(a1)); }
     if (op == "setpriority")    { return lift<SetPriority>(reg(a1)); }
     if (op == "setpriorityi")   { return lift<SetPriorityI>(imm(a1)); }
+    if (op == "alloc")          { return lift<Alloc>(reg(a1), reg(a2)); }
+    if (op == "freememory")     { return lift<FreeMemory>(reg(a1)); }
 
     return std::nullopt;
 }
@@ -108,6 +111,8 @@ Instruction::InstructionBytes Instruction::to_bytes(const Instruction::ISumT& in
         [&](const SetPriority& i)  { a1 = i.r; },
         [&](const Ret&)            {},
         [&](const Exit&)           {},
+        [&](const Alloc& i)        { a1 = i.r1; a2 = i.r2; },
+        [&](const FreeMemory& i)   { a1 = i.r; },
     }, inst);
 
     std::memcpy(&bytes[1], &a1, sizeof(a1));
@@ -164,6 +169,8 @@ std::expected<Instruction::ISumT, Instruction::Error> Instruction::from_bytes(co
         case Opcode::Inputc:       return Inputc      { r(a1) };
         case Opcode::SetPriority:  return SetPriority { r(a1) };
         case Opcode::SetPriorityI: return SetPriorityI{ Immediate{a1} };
+        case Opcode::Alloc:        return Alloc       { r(a1), r(a2) };
+        case Opcode::FreeMemory:   return FreeMemory  { r(a1) };
         default: return std::unexpected(Error::InvalidOpcode);
     }
 }

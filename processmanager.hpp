@@ -20,7 +20,7 @@ struct ProcessManager {
             });
 
             if (it != vec.end()) {
-                for (auto addr : it->mmu.pages_used()) {
+                for (auto addr : it->mmu.pager_idxs()) {
                     pager.free(addr);
                 }
                 vec.erase(it);
@@ -48,6 +48,8 @@ struct ProcessManager {
         }
     }
 
+    // Increment all current active processes so that processes are not
+    // sleeping for too long
     void incr_sleeping_processes(uint32_t ticks) {
         for (auto& vec : priority_map) {
             for (auto& process : vec) {
@@ -58,28 +60,25 @@ struct ProcessManager {
 
     std::optional<uint32_t> add_to_priority_map(MemoryManager&& mmu, uint8_t priority) {
 
-        auto lowest_pid = [&]() -> std::optional<uint32_t> {
+        auto next_pid = [&]() -> std::optional<uint32_t> {
             if (pids_in_use.empty())
                 return 0;
             uint32_t next = *pids_in_use.rbegin() + 1;
             if (next != 0) // didn't overflow
                 return next;
-            for (uint32_t i = 0; i < UINT32_MAX; i++) {
-                if (!pids_in_use.contains(i))
-                    return i;
-            }
+
             return {};
         }();
 
-        if (!lowest_pid) return {};
+        if (!next_pid) return {};
 
         std::cout << std::dec 
             << "Added priority " << std::to_string(priority) 
-            << " PID: " << *lowest_pid << "\n";
+            << " PID: " << *next_pid << "\n";
 
-        pids_in_use.insert(*lowest_pid);
-        priority_map[priority].push_back(PCB(*lowest_pid, std::move(mmu)));
-        return *lowest_pid;
+        pids_in_use.insert(*next_pid);
+        priority_map[priority].push_back(PCB(*next_pid, std::move(mmu)));
+        return *next_pid;
     }
 
     // Finds a PID, and replaces one of it's pages with another page. 

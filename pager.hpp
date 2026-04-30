@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-enum class PageType { Code, Global, Heap, Stack };
+enum class PageType { Code, Global, EmptyHeap, AllocatedHeap, Stack };
 
 struct Page {
     uint32_t pid;
@@ -24,18 +24,24 @@ struct Frame {
 struct Pager {
 
 private:
-    uint8_t page_bits;
+    uint8_t offset_bits;
+
+    void set_type(uint32_t page_idx, PageType type) {
+        if (pages_in_use[page_idx]) {
+            pages_in_use[page_idx]->type = type;
+        }
+    }
 
 public:
     std::vector<std::optional<Page>> pages_in_use;
     std::vector<Frame> real_frames;
     uint32_t clock_hand = 0;
 
-    Pager(std::size_t num_pages, uint8_t page_bits = 8)
-        : page_bits(page_bits)
+    Pager(std::size_t num_pages, uint8_t offset_bits = 8)
+        : offset_bits(offset_bits)
         , pages_in_use(num_pages + (num_pages * 2), std::nullopt) {}
 
-    uint32_t page_size() const { return 1u << page_bits; }
+    uint32_t page_size() const { return 1u << offset_bits; }
 
     std::size_t size() const { return pages_in_use.size(); }
 
@@ -59,7 +65,7 @@ public:
     std::optional<MemoryManager> create_memory_manager(
         std::vector<std::array<uint8_t, 9>>& instructions,
         std::vector<std::pair<uint32_t, PageType>>& maybe_page_addrs,
-        uint8_t page_bits,
+        uint8_t offset_bits,
         Memory& memory,
         std::function<uint32_t(uint32_t)> replace_virtual_page,
         std::function<void(uint32_t)> on_read,
@@ -75,12 +81,16 @@ public:
         uint32_t pages_required = code_pages + global_pages + stack_pages + heap_pages;
 
         auto page_type_for = [&](uint32_t j) -> PageType {
-            if (j < code_pages)                                    return PageType::Code;
-            if (j < code_pages + global_pages)                     return PageType::Global;
-            if (j < code_pages + global_pages + heap_pages)        return PageType::Heap;
+            if (j < code_pages)                             return PageType::Code;
+            if (j < code_pages + global_pages)              return PageType::Global;
+            if (j < code_pages + global_pages + heap_pages) return PageType::EmptyHeap;
             return PageType::Stack;
         };
 
+        // Creates an array of the first free absolute address available
+        // in page-sized sizes, for instance, if the pages_in_use array is something
+        // like so: [not-free, free, free, not-free, free], and I need 3 pages (page size 256)
+        // It would create [256, 512, 1024]
         uint32_t j = 0;
         for (uint32_t i = 0; i < (uint32_t)size() && j < pages_required; i++) {
             if (is_free(i)) {
@@ -99,7 +109,9 @@ public:
 
         return MemoryManager(
             memory, addrs, replace_virtual_page, on_read, on_write,
-            page_bits, code_pages, global_pages, heap_pages, stack_pages
+            [this](uint32_t page_idx) { set_type(page_idx, PageType::AllocatedHeap); },
+            [this](uint32_t page_idx) { set_type(page_idx, PageType::EmptyHeap); },
+            offset_bits, code_pages, global_pages, heap_pages, stack_pages
         );
     }
 };

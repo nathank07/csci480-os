@@ -2,8 +2,6 @@ movr r3, r13
 addi r3, #0
 addi r13, #0
 jmpi #9
-movi r1, @h
-printcr r1
-pushr r1
-jmpi #-36
+pushr r3
+jmpi #-27
 exit

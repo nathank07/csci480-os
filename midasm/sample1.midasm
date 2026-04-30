@@ -1,4 +1,0 @@
-; Print a single number
-movi r1, #42        ; load 42 into r1
-printr r1           ; print the value
-exit                ; terminate program
