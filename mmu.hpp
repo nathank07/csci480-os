@@ -288,7 +288,11 @@ public:
 
     // Allocates something onto the heap, then returns the virtual address
     std::optional<uint32_t> alloc_heap(uint32_t bytes) {
-        return heap_allocator.alloc(bytes)
+        if (bytes == 0) return std::nullopt;
+
+        uint32_t pages_needed = (bytes + page_size() - 1) / page_size();
+
+        return heap_allocator.alloc(pages_needed)
             .transform([this](auto allocation) {
                 for (uint32_t i = 0; i < allocation.page_count; i++) {
                     on_heap_allocation(heap_page_to_pager_idx(allocation.begin_page + i));
