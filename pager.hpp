@@ -99,7 +99,7 @@ public:
 
         return MemoryManager(
             memory, addrs, replace_virtual_page, on_read, on_write,
-            page_bits
+            page_bits, code_pages, global_pages, heap_pages, stack_pages
         );
     }
 };

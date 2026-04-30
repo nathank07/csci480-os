@@ -16,9 +16,18 @@ public:
 
     using Register = Instruction::Register;
 
-    CPU(uint32_t pid, uint32_t sp_pos) : ticks{0}, sleep_state{Sleep::Disabled{}},
-            registers{}, ip{0}, pid{pid}, sp{sp_pos}, mem_start{0},
-            sign_flag{true}, zero_flag{false} {}
+    CPU(uint32_t pid, uint32_t stack_begin, uint32_t stack_end)
+    : ticks{0}
+    , sleep_state{Sleep::Disabled{}}
+    , stack_begin{stack_begin}
+    , stack_end{stack_end}
+    , registers{}
+    , ip{0}
+    , pid{pid}
+    , sp{stack_end}
+    , mem_start{0}
+    , sign_flag{true}
+    , zero_flag{false} {}
 
     struct Sleep {
         struct Cycles { uint32_t v; };
@@ -118,6 +127,9 @@ private:
     struct Ticks    { uint32_t v; };
     Ticks ticks;
     Sleep::State sleep_state = Sleep::Disabled{};
+
+    uint32_t stack_begin; // low address: bottom limit for downward-growing stack
+    uint32_t stack_end;   // high address: empty-stack SP
     
     std::array<uint32_t, 10> registers; // r1-10
     InstructionPointer ip; // r11
@@ -194,6 +206,27 @@ private:
     using RA = Instruction::RelativeAddress;
     using Imm = Instruction::Immediate;
 
+
+    template<typename T>
+    auto overflow(std::expected<T, MemoryManager::Error> r) const {
+        if (sp.v < stack_begin) {
+            return std::expected<T, MemoryManager::Error>(
+                std::unexpected(MemoryManager::Error::StackOverflow)
+            );
+        }
+        return r;
+    }
+
+    template<typename T>
+    auto underflow(std::expected<T, MemoryManager::Error> r) const {
+        if (sp.v >= stack_end) {
+            return std::expected<T, MemoryManager::Error>(
+                std::unexpected(MemoryManager::Error::StackUnderflow)
+            );
+        }
+        return r;
+    }
+
     // **the functions marked auto are std::expected<void, MemoryError>. Manually
     // defining the template for each of them is very ugly though. 
     void incr(Register r) {
@@ -205,11 +238,11 @@ private:
     void addr(Register r1, Register r2) { mut_reg(r1) += read_reg(r2); }
     auto pushr(Register r, auto& m) {
         sp.v -= 4;
-        return m.push_stack(sp.v, read_reg(r));
+        return overflow(m.push_stack(sp.v, read_reg(r)));
     }
     auto pushi(Imm i, auto& m) {
         sp.v -= 4;
-        return m.push_stack(sp.v, i.v);
+        return overflow(m.push_stack(sp.v, i.v));
     }
     void movi(Register r, Imm i) { mut_reg(r) = i.v; }
     void movr(Register r1, Register r2) { mut_reg(r1) = read_reg(r2); }
@@ -273,14 +306,14 @@ private:
     }
     auto call(Register r, auto& m) {
         sp.v -= 4;
-        return m.push_stack(sp.v, ip.v + 9)
+        return overflow(m.push_stack(sp.v, ip.v + 9))
             .transform([&]() {
                 ip.v += static_cast<int32_t>(read_reg(r));
             });
     }
     auto callm(Register r, auto& m) {
         sp.v -= 4;
-        return m.push_stack(sp.v, ip.v + 9)
+        return overflow(m.push_stack(sp.v, ip.v + 9))
             .and_then([&]() {
                 return m.read_raw(read_reg(r), 4);
             })
@@ -291,7 +324,7 @@ private:
             });
     }
     auto ret(auto& m) {
-        return m.pop_stack(sp.v)
+        return underflow(m.pop_stack(sp.v))
             .transform([&](uint32_t ret_addr) {
                 sp.v += 4;
                 ip.v = ret_addr;
@@ -299,14 +332,14 @@ private:
     }
 
     auto popr(Register r, auto& m) {
-        return m.pop_stack(sp.v)
+        return underflow(m.pop_stack(sp.v))
             .transform([&](uint32_t value) {
                 sp.v += 4;
                 mut_reg(r) = value;
             });
     }
     auto popm(Register r, auto& m) {
-        return m.pop_stack(sp.v)
+        return underflow(m.pop_stack(sp.v))
             .and_then([&](uint32_t value) {
                 sp.v += 4;
                 auto bytes = std::array<uint8_t, 4>{};
