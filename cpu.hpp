@@ -40,35 +40,15 @@ public:
     std::optional<uint32_t> incr_sleep(uint32_t cycles) {
         std::optional<uint32_t> cycles_left;
 
-        // edgecase: incr_sleep(0)
-        const auto query_sleep = overloads {
+        std::visit(overloads {
             [&](Sleep::Disabled&)   { cycles_left = 0; },
             [&](Sleep::Indefinite&) { cycles_left = {}; },
-            [&](Sleep::Cycles& v)   { cycles_left = v.v; }
-        };
-        std::visit(query_sleep, sleep_state);
-
-        // implementing some sort of wrapping sub would be better here...
-        // but I am lazy so I'll use a for loop
-        for (uint32_t i = 0; i < cycles; i++) {
-
-            const auto is_sleeping = overloads {
-                [&](Sleep::Disabled&)   { cycles_left = 0; },
-                [&](Sleep::Indefinite&) { cycles_left = {}; },
-                [&](Sleep::Cycles& v) {
-                    if (v.v == 0) {
-                        sleep_state = Sleep::Disabled{};
-                        cycles_left = 0;
-                    } else {
-                        sleep_state = Sleep::Cycles{v.v - 1};
-                        cycles_left = v.v - 1;
-                    }
-                }
-            };
-
-            std::visit(is_sleeping, sleep_state);
-
-        }
+            [&](Sleep::Cycles& v) {
+                v.v = saturating_sub(v.v, cycles);
+                if (v.v == 0) sleep_state = Sleep::Disabled{};
+                cycles_left = v.v;
+            }
+        }, sleep_state);
 
         return cycles_left;
     }

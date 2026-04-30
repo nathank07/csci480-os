@@ -34,3 +34,9 @@ std::optional<T> lift(std::optional<Args>... args) {
         return T{ *args... };
     return std::nullopt;
 }
+
+// Subtracts b from a, saturating at 0 rather than wrapping.
+template<std::unsigned_integral T>
+constexpr T saturating_sub(T a, T b) {
+    return a > b ? a - b : T{0};
+}
