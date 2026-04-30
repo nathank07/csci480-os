@@ -36,6 +36,11 @@
 
     Which also has the side effect, you can get the page_size by calculating
     2^offset_bits.
+
+    This class is also similar to CPU.hpp - it's free to be copied anywhere
+    you need to, because state is encapsulated within itself. This prevents
+    the need for serialization, as each MMU has a pointer to one block
+    of memory.
 */ 
 class MemoryManager {
     std::reference_wrapper<Memory> memory;

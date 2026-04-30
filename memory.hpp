@@ -33,6 +33,8 @@ struct Memory {
         return true;
     }
 
+private:
+    // Intended for when both pages are dirty
     void switch_real_and_swap(std::size_t real_idx, std::size_t swap_idx) {
         if (swap_idx < in_memory.size() || swap_idx >= size()) {
             throw std::runtime_error("Swap index out of bounds");
@@ -45,6 +47,7 @@ struct Memory {
         std::swap(in_memory[real_idx], swap[swap_idx - in_memory.size()]);
     }
 
+    // Intended for {Real Clean Page, Real Dirty Page}
     void load_real_from_swap(std::size_t real_idx, std::size_t swap_idx) {
         if (swap_idx < in_memory.size() || swap_idx >= size()) {
             throw std::runtime_error("Swap index out of bounds");
@@ -57,6 +60,7 @@ struct Memory {
         in_memory[real_idx] = swap[swap_idx - in_memory.size()];
     }
 
+    // Intended for {Real Dirty Page, Swap Clean Page}
     void load_swap_from_real(std::size_t real_idx, std::size_t swap_idx) {
         if (swap_idx < in_memory.size() || swap_idx >= size()) {
             throw std::runtime_error("Swap index out of bounds");
@@ -68,19 +72,23 @@ struct Memory {
 
         swap[swap_idx - in_memory.size()] = in_memory[real_idx];
     }
+public:
 
+    // Intended for when both pages are dirty
     void switch_real_and_swap_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
         for (uint32_t i = 0; i < page_size; i++) {
             switch_real_and_swap(real_idx + i, swap_idx + i);
         }
     }
 
+    // Intended for {Real Clean Page, Real Dirty Page}
     void load_real_from_swap_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
         for (uint32_t i = 0; i < page_size; i++) {
             load_real_from_swap(real_idx + i, swap_idx + i);
         }
     }
 
+    // Intended for {Real Dirty Page, Swap Clean Page}
     void load_swap_from_real_pages(std::size_t real_idx, std::size_t swap_idx, uint32_t page_size) {
         for (uint32_t i = 0; i < page_size; i++) {
             load_swap_from_real(real_idx + i, swap_idx + i);

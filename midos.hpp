@@ -29,6 +29,7 @@ class MidOS {
     ProcessManager processes;
     uint8_t current_step_priority = 31;
     std::size_t current_step_process = 0;
+    // See step_process()
     std::stack<std::function<void()>> priority_postpone_func;
     uint64_t page_faults_counter = 0;
     uint64_t quantum_consumed = 0;

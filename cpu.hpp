@@ -10,7 +10,10 @@
 #include <limits>
 #include <optional>
 
-
+// CPU class that contains pure state, and execution functions. This allows
+// for the CPU to be passed into a PCB without any need for serialization, 
+// similar to the MMU, where it passes a pure helper module, with a 
+// std::reference_wrapper/pointer to one memory block
 class CPU {
 public:
 
@@ -186,7 +189,8 @@ private:
     using RA = Instruction::RelativeAddress;
     using Imm = Instruction::Immediate;
 
-
+    // The MMU does not support stack overflow/underflow, so wrap
+    // anything that messes with the stack in their respective functions
     template<typename T>
     auto overflow(std::expected<T, MemoryManager::Error> r) const {
         if (sp.v < stack_begin) {
@@ -273,8 +277,11 @@ private:
         set_flag(f);
         mut_reg(r) -= i.v;
     }
+    // Like cmpi, subs r2 from r1
     void cmpr(Register r1, Register r2) { cmpi(r1, Imm{ read_reg(r2) }); }
 
+    // Helper functions to deal with the whole jgte jlte je family
+    // Examples of usage can be seen in the execute() function
     void jmpif(Register r, Flag::State if_flag) { jmpifa(AA{read_reg(r)}, if_flag); }
     void jmpifi(RA address, Flag::State if_flag) { jmpifa(get_abs(address), if_flag); }
     void jmpifa(AA address, Flag::State if_flag) {
@@ -384,6 +391,9 @@ public:
 
         for(uint32_t i = 0; i < quantum; i++) {
 
+            // Increment sleep by 0 in the event that it's at Cycles {0}
+            // and needs to be waken up. Check if it's Indefinite (!sleep_cycles)
+            // or if it's in sleep (*sleep_cycles != 0)
             auto sleep_cycles = incr_sleep(0);
             if (!sleep_cycles || *sleep_cycles != 0) {
                 return CpuExecution{ContextSwitch::SleepSwitch, new_priority};
@@ -445,6 +455,7 @@ public:
 
             if (!result) return std::unexpected(Error{result.error()});
 
+            // For jumps. If jumps start at the end of the IP, this can be removed
             if (advance_ip(instr)) ip.v += 9;
 
             if (is_io(instr)) {
