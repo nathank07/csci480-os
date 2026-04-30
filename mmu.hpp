@@ -25,7 +25,6 @@ private:
     std::function<uint32_t(uint32_t)> replace_virtual_page;
     std::function<void(uint32_t)> on_read;
     std::function<void(uint32_t)> on_write;
-    std::uint64_t page_faults = 0;
 
 public:
 
